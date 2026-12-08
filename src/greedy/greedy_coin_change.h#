@@ -1,0 +1,39 @@
+;; Greedy coin change: repeatedly take the largest coin that fits. Optimal for canonical systems
+;; such as 1/2/5/10/20/50/100 (and US coins) but not for arbitrary denominations.
+;; coins must be sorted ascending. Returns the coins used, or [] if the amount can't be paid.
+using "2026"
+use "std -> test" from "test"
+
+pub fn greedy_change(coins: [int], amount: int) -> [int] is
+    let mut out: [int] = []
+    let mut rest: int = amount
+    let mut i: int = coins.len() - 1
+    while i >= 0 && rest > 0 is
+        while coins[i] <= rest is
+            out.push(coins[i])
+            rest -= coins[i]
+        end
+        i -= 1
+    end
+    if rest != 0 is return [] end
+    return out
+end
+
+#[test]
+fn test_greedy_change() is
+    let r: [int] = greedy_change([1, 5, 10, 25], 63)
+    assert_eq(r.len(), 6)
+    assert_eq(r[0], 25)
+    assert_eq(r[1], 25)
+    assert_eq(r[2], 10)
+    assert_eq(r[5], 1)
+    assert_eq(greedy_change([1, 2, 5, 10, 20, 50, 100], 289).len(), 8)
+    assert_eq(greedy_change([5, 10], 3).len(), 0)
+    assert_eq(greedy_change([1], 0).len(), 0)
+end
+
+;; Counter-example showing greedy is not always optimal: 6 = 4 + 1 + 1 (3 coins) vs 3 + 3 (2 coins).
+#[test]
+fn test_greedy_not_optimal() is
+    assert_eq(greedy_change([1, 3, 4], 6).len(), 3)
+end

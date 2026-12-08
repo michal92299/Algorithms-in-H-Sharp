@@ -1,0 +1,56 @@
+;; Shortest path in a grid maze with BFS (4-directional). 0 = open, 1 = wall.
+;; Returns the number of steps from (sr, sc) to (tr, tc), or -1 if unreachable.
+;; Time: O(rows * cols). Space: O(rows * cols).
+using "2026"
+use "std -> test" from "test"
+
+pub fn grid_shortest_path(grid: [[int]], sr: int, sc: int, tr: int, tc: int) -> int is
+    let rows: int = grid.len()
+    if rows == 0 is return -1 end
+    let cols: int = grid[0].len()
+    if grid[sr][sc] == 1 || grid[tr][tc] == 1 is return -1 end
+    let mut dist: [int] = []
+    let mut i: int = 0
+    while i < rows * cols is
+        dist.push(-1)
+        i += 1
+    end
+    let dr: [int] = [1, -1, 0, 0]
+    let dc: [int] = [0, 0, 1, -1]
+    let mut queue: [int] = [sr * cols + sc]
+    dist[sr * cols + sc] = 0
+    let mut head: int = 0
+    while head < queue.len() is
+        let cur: int = queue[head]
+        head += 1
+        let r: int = cur / cols
+        let c: int = cur % cols
+        if r == tr && c == tc is return dist[cur] end
+        let mut d: int = 0
+        while d < 4 is
+            let nr: int = r + dr[d]
+            let nc: int = c + dc[d]
+            if nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] == 0 && dist[nr * cols + nc] == -1 is
+                dist[nr * cols + nc] = dist[cur] + 1
+                queue.push(nr * cols + nc)
+            end
+            d += 1
+        end
+    end
+    return -1
+end
+
+#[test]
+fn test_grid_shortest_path() is
+    let g: [[int]] = [[0, 0, 0, 0], [1, 1, 0, 1], [0, 0, 0, 0], [0, 1, 1, 0]]
+    assert_eq(grid_shortest_path(g, 0, 0, 3, 3), 6)
+    assert_eq(grid_shortest_path(g, 0, 0, 0, 0), 0)
+    assert_eq(grid_shortest_path(g, 0, 0, 3, 0), 7)
+end
+
+#[test]
+fn test_grid_unreachable() is
+    let g: [[int]] = [[0, 1, 0], [0, 1, 0], [0, 1, 0]]
+    assert_eq(grid_shortest_path(g, 0, 0, 0, 2), -1)
+    assert_eq(grid_shortest_path(g, 0, 1, 0, 2), -1)
+end

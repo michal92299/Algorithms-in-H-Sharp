@@ -1,0 +1,51 @@
+;; Perfect square / perfect cube checks without floating point.
+;; Time: O(log n). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn is_perfect_square(n: int) -> bool is
+    if n < 0 is return false end
+    if n < 2 is return true end
+    let mut lo: int = 1
+    let mut hi: int = n
+    if hi > 3037000499 is hi = 3037000499 end
+    while lo <= hi is
+        let mid: int = lo + (hi - lo) / 2
+        let sq: int = mid * mid
+        if sq == n is return true end
+        if sq < n is lo = mid + 1 else is hi = mid - 1 end
+    end
+    return false
+end
+
+pub fn is_perfect_cube(n: int) -> bool is
+    let t: int = abs(n)
+    let mut lo: int = 0
+    let mut hi: int = 2097151
+    while lo <= hi is
+        let mid: int = lo + (hi - lo) / 2
+        let c: int = mid * mid * mid
+        if c == t is return true end
+        if c < t is lo = mid + 1 else is hi = mid - 1 end
+    end
+    return false
+end
+
+#[test]
+fn test_perfect_square() is
+    assert_true(is_perfect_square(0))
+    assert_true(is_perfect_square(1))
+    assert_true(is_perfect_square(144))
+    assert_true(is_perfect_square(1000000))
+    assert_true(!is_perfect_square(2))
+    assert_true(!is_perfect_square(99))
+    assert_true(!is_perfect_square(-4))
+end
+
+#[test]
+fn test_perfect_cube() is
+    assert_true(is_perfect_cube(27))
+    assert_true(is_perfect_cube(-8))
+    assert_true(is_perfect_cube(0))
+    assert_true(!is_perfect_cube(28))
+end

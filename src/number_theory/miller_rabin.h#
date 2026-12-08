@@ -1,0 +1,79 @@
+;; Miller–Rabin primality test — deterministic for all 64-bit integers with the
+;; witness set {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37}.
+;; Multiplication modulo m uses double-and-add so it never overflows for m < 2^62.
+using "2026"
+use "std -> test" from "test"
+
+fn mul_mod(a: int, b: int, m: int) -> int is
+    let mut result: int = 0
+    let mut x: int = a % m
+    let mut y: int = b
+    while y > 0 is
+        if y % 2 == 1 is result = (result + x) % m end
+        x = (x * 2) % m
+        y = y / 2
+    end
+    return result
+end
+
+fn pow_mod(base: int, exp: int, m: int) -> int is
+    let mut result: int = 1
+    let mut b: int = base % m
+    let mut e: int = exp
+    while e > 0 is
+        if e % 2 == 1 is result = mul_mod(result, b, m) end
+        b = mul_mod(b, b, m)
+        e = e / 2
+    end
+    return result
+end
+
+pub fn is_prime_mr(n: int) -> bool is
+    if n < 2 is return false end
+    let witnesses: [int] = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]
+    for p in witnesses is
+        if n == p is return true end
+        if n % p == 0 is return false end
+    end
+    let mut d: int = n - 1
+    let mut r: int = 0
+    while d % 2 == 0 is
+        d = d / 2
+        r += 1
+    end
+    for a in witnesses is
+        let mut x: int = pow_mod(a, d, n)
+        if x != 1 && x != n - 1 is
+            let mut composite: bool = true
+            let mut i: int = 1
+            while i < r is
+                x = mul_mod(x, x, n)
+                if x == n - 1 is
+                    composite = false
+                    break
+                end
+                i += 1
+            end
+            if composite is return false end
+        end
+    end
+    return true
+end
+
+#[test]
+fn test_miller_rabin_small() is
+    assert_true(is_prime_mr(2))
+    assert_true(is_prime_mr(97))
+    assert_true(!is_prime_mr(1))
+    assert_true(!is_prime_mr(91))
+    assert_true(!is_prime_mr(561))
+end
+
+#[test]
+fn test_miller_rabin_large() is
+    assert_true(is_prime_mr(1000000007))
+    assert_true(is_prime_mr(998244353))
+    assert_true(is_prime_mr(2305843009213693951))
+    assert_true(!is_prime_mr(3215031751))
+    assert_true(!is_prime_mr(1000000007 * 998244353))
+end

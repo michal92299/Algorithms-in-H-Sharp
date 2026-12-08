@@ -1,0 +1,55 @@
+;; Cocktail shaker sort — bidirectional bubble sort.
+;; Time: O(n^2) worst/average, O(n) best. Space: O(1). Stable, in place.
+using "2026"
+use "std -> test" from "test"
+
+pub fn cocktail_shaker_sort(mut arr: [int]) is
+    let mut lo: int = 0
+    let mut hi: int = arr.len() - 1
+    let mut swapped: bool = true
+    while swapped && lo < hi is
+        swapped = false
+        let mut i: int = lo
+        while i < hi is
+            if arr[i] > arr[i + 1] is
+                let t: int = arr[i]
+                arr[i] = arr[i + 1]
+                arr[i + 1] = t
+                swapped = true
+            end
+            i += 1
+        end
+        hi -= 1
+        i = hi
+        while i > lo is
+            if arr[i - 1] > arr[i] is
+                let t: int = arr[i]
+                arr[i] = arr[i - 1]
+                arr[i - 1] = t
+                swapped = true
+            end
+            i -= 1
+        end
+        lo += 1
+    end
+end
+
+#[test]
+fn test_cocktail_shaker_sort() is
+    let mut a: [int] = [5, 1, 4, 2, 8, 0, 2]
+    cocktail_shaker_sort(a)
+    assert_eq(a[0], 0)
+    assert_eq(a[1], 1)
+    assert_eq(a[2], 2)
+    assert_eq(a[3], 2)
+    assert_eq(a[4], 4)
+    assert_eq(a[5], 5)
+    assert_eq(a[6], 8)
+end
+
+#[test]
+fn test_cocktail_shaker_sort_edge() is
+    let mut e: [int] = []
+    cocktail_shaker_sort(e)
+    assert_eq(e.len(), 0)
+end

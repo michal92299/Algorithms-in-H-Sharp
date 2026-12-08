@@ -1,0 +1,62 @@
+;; Polygon area (shoelace formula) and perimeter. Vertices in order (clockwise or counter-clockwise).
+;; Time: O(n). Returns f64.
+using "2026"
+use "std -> test" from "test"
+
+fn sqrt_newton(x: f64) -> f64 is
+    if x <= 0.0 is return 0.0 end
+    let mut g: f64 = if x < 1.0 then 1.0 else x
+    let mut i: int = 0
+    while i < 60 is
+        g = 0.5 * (g + x / g)
+        i += 1
+    end
+    return g
+end
+
+pub fn polygon_area(xs: [f64], ys: [f64]) -> f64 is
+    let n: int = xs.len()
+    let mut s: f64 = 0.0
+    let mut i: int = 0
+    while i < n is
+        let j: int = (i + 1) % n
+        s += xs[i] * ys[j] - xs[j] * ys[i]
+        i += 1
+    end
+    if s < 0.0 is s = 0.0 - s end
+    return s / 2.0
+end
+
+pub fn polygon_perimeter(xs: [f64], ys: [f64]) -> f64 is
+    let n: int = xs.len()
+    let mut p: f64 = 0.0
+    let mut i: int = 0
+    while i < n is
+        let j: int = (i + 1) % n
+        let dx: f64 = xs[j] - xs[i]
+        let dy: f64 = ys[j] - ys[i]
+        p += sqrt_newton(dx * dx + dy * dy)
+        i += 1
+    end
+    return p
+end
+
+fn near(a: f64, b: f64) -> bool is
+    let d: f64 = a - b
+    if d < 0.0 is return (0.0 - d) < 0.000001 end
+    return d < 0.000001
+end
+
+#[test]
+fn test_polygon_area() is
+    assert_true(near(polygon_area([0.0, 4.0, 4.0, 0.0], [0.0, 0.0, 3.0, 3.0]), 12.0))
+    assert_true(near(polygon_area([0.0, 4.0, 0.0], [0.0, 0.0, 3.0]), 6.0))
+    assert_true(near(polygon_area([0.0, 0.0, 4.0, 4.0], [0.0, 3.0, 3.0, 0.0]), 12.0))
+    assert_true(near(polygon_area([], []), 0.0))
+end
+
+#[test]
+fn test_polygon_perimeter() is
+    assert_true(near(polygon_perimeter([0.0, 4.0, 4.0, 0.0], [0.0, 0.0, 3.0, 3.0]), 14.0))
+    assert_true(near(polygon_perimeter([0.0, 4.0, 0.0], [0.0, 0.0, 3.0]), 12.0))
+end

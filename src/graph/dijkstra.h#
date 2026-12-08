@@ -1,0 +1,69 @@
+;; Dijkstra's single-source shortest paths for non-negative weights (array-scan variant).
+;; Edges are [u, v, w] triples (directed). Time: O(V^2 + E). Space: O(V + E).
+;; Unreachable vertices keep the sentinel INF = 4611686018427387903.
+using "2026"
+use "std -> test" from "test"
+
+pub fn inf() -> int is return 4611686018427387903 end
+
+pub fn dijkstra(n: int, edges: [[int]], src: int) -> [int] is
+    let mut adj: [[int]] = []
+    let mut i: int = 0
+    while i < n is
+        let mut r: [int] = []
+        adj.push(r)
+        i += 1
+    end
+    for e in edges is
+        let mut row: [int] = adj[e[0]]
+        row.push(e[1])
+        row.push(e[2])
+    end
+    let mut dist: [int] = []
+    let mut done: [bool] = []
+    i = 0
+    while i < n is
+        dist.push(inf())
+        done.push(false)
+        i += 1
+    end
+    dist[src] = 0
+    let mut round: int = 0
+    while round < n is
+        let mut u: int = -1
+        i = 0
+        while i < n is
+            if !done[i] && dist[i] < inf() && (u == -1 || dist[i] < dist[u]) is u = i end
+            i += 1
+        end
+        if u == -1 is break end
+        done[u] = true
+        let row: [int] = adj[u]
+        let mut k: int = 0
+        while k < row.len() is
+            let v: int = row[k]
+            let w: int = row[k + 1]
+            if dist[u] + w < dist[v] is dist[v] = dist[u] + w end
+            k += 2
+        end
+        round += 1
+    end
+    return dist
+end
+
+#[test]
+fn test_dijkstra() is
+    let edges: [[int]] = [[0, 1, 4], [0, 2, 1], [2, 1, 2], [1, 3, 1], [2, 3, 5]]
+    let d: [int] = dijkstra(5, edges, 0)
+    assert_eq(d[0], 0)
+    assert_eq(d[1], 3)
+    assert_eq(d[2], 1)
+    assert_eq(d[3], 4)
+    assert_eq(d[4], inf())
+end
+
+#[test]
+fn test_dijkstra_single_vertex() is
+    let d: [int] = dijkstra(1, [], 0)
+    assert_eq(d[0], 0)
+end

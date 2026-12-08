@@ -1,0 +1,50 @@
+;; Minimum number of platforms so that no train waits: max simultaneous trains.
+;; Sorts arrivals and departures separately and sweeps. Time: O(n log n) (insertion sort: O(n^2)).
+using "2026"
+use "std -> test" from "test"
+
+fn sorted_copy(a: [int]) -> [int] is
+    let mut r: [int] = []
+    for v in a is r.push(v) end
+    let mut i: int = 1
+    while i < r.len() is
+        let key: int = r[i]
+        let mut j: int = i - 1
+        while j >= 0 && r[j] > key is
+            r[j + 1] = r[j]
+            j -= 1
+        end
+        r[j + 1] = key
+        i += 1
+    end
+    return r
+end
+
+pub fn min_platforms(arr: [int], dep: [int]) -> int is
+    let a: [int] = sorted_copy(arr)
+    let d: [int] = sorted_copy(dep)
+    let n: int = a.len()
+    let mut need: int = 0
+    let mut best: int = 0
+    let mut i: int = 0
+    let mut j: int = 0
+    while i < n is
+        if a[i] <= d[j] is
+            need += 1
+            if need > best is best = need end
+            i += 1
+        else is
+            need -= 1
+            j += 1
+        end
+    end
+    return best
+end
+
+#[test]
+fn test_min_platforms() is
+    assert_eq(min_platforms([900, 940, 950, 1100, 1500, 1800], [910, 1200, 1120, 1130, 1900, 2000]), 3)
+    assert_eq(min_platforms([100, 200], [150, 250]), 1)
+    assert_eq(min_platforms([], []), 0)
+    assert_eq(min_platforms([1, 1, 1], [5, 5, 5]), 3)
+end

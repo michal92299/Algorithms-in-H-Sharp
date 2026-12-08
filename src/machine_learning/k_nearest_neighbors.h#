@@ -1,0 +1,61 @@
+;; k-nearest neighbours classifier on 2-D integer points with integer class labels.
+;; Majority vote among the k closest training points (squared Euclidean distance);
+;; ties go to the smaller label. Time: O(n*k) per query. Space: O(n).
+using "2026"
+use "std -> test" from "test"
+
+pub fn knn_classify(xs: [int], ys: [int], labels: [int], qx: int, qy: int, k: int) -> int is
+    let n: int = xs.len()
+    let mut used: [bool] = []
+    let mut i: int = 0
+    while i < n is
+        used.push(false)
+        i += 1
+    end
+    let mut chosen: [int] = []
+    let mut round: int = 0
+    while round < k && round < n is
+        let mut best: int = -1
+        let mut best_d: int = 9223372036854775807
+        i = 0
+        while i < n is
+            if !used[i] is
+                let dx: int = xs[i] - qx
+                let dy: int = ys[i] - qy
+                let d: int = dx * dx + dy * dy
+                if d < best_d is
+                    best_d = d
+                    best = i
+                end
+            end
+            i += 1
+        end
+        used[best] = true
+        chosen.push(labels[best])
+        round += 1
+    end
+    let mut best_label: int = chosen[0]
+    let mut best_count: int = 0
+    for l in chosen is
+        let mut c: int = 0
+        for m in chosen is
+            if m == l is c += 1 end
+        end
+        if c > best_count || (c == best_count && l < best_label) is
+            best_count = c
+            best_label = l
+        end
+    end
+    return best_label
+end
+
+#[test]
+fn test_knn() is
+    let xs: [int] = [1, 2, 2, 8, 9, 9]
+    let ys: [int] = [1, 1, 2, 8, 8, 9]
+    let labels: [int] = [0, 0, 0, 1, 1, 1]
+    assert_eq(knn_classify(xs, ys, labels, 1, 2, 3), 0)
+    assert_eq(knn_classify(xs, ys, labels, 8, 9, 3), 1)
+    assert_eq(knn_classify(xs, ys, labels, 5, 5, 1), 0)
+    assert_eq(knn_classify(xs, ys, labels, 9, 9, 100), 0)
+end

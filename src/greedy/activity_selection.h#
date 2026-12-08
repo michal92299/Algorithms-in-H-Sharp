@@ -1,0 +1,42 @@
+;; Activity selection: maximum number of non-overlapping activities (greedy by earliest finish).
+;; Activities are [start, end) pairs given as two parallel arrays. Time: O(n log n) via sort.
+using "2026"
+use "std -> test" from "test"
+
+pub fn max_activities(starts: [int], ends: [int]) -> int is
+    let n: int = starts.len()
+    let mut order: [int] = []
+    let mut i: int = 0
+    while i < n is
+        order.push(i)
+        i += 1
+    end
+    i = 1
+    while i < n is
+        let key: int = order[i]
+        let mut j: int = i - 1
+        while j >= 0 && ends[order[j]] > ends[key] is
+            order[j + 1] = order[j]
+            j -= 1
+        end
+        order[j + 1] = key
+        i += 1
+    end
+    let mut count: int = 0
+    let mut last_end: int = -4611686018427387903
+    for idx in order is
+        if starts[idx] >= last_end is
+            count += 1
+            last_end = ends[idx]
+        end
+    end
+    return count
+end
+
+#[test]
+fn test_activity_selection() is
+    assert_eq(max_activities([1, 3, 0, 5, 8, 5], [2, 4, 6, 7, 9, 9]), 4)
+    assert_eq(max_activities([1, 2, 3], [4, 4, 4]), 1)
+    assert_eq(max_activities([], []), 0)
+    assert_eq(max_activities([1, 2], [2, 3]), 2)
+end

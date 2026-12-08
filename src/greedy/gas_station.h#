@@ -1,0 +1,31 @@
+;; Gas station: starting index from which a full circular tour is possible, or -1.
+;; gas[i] is fuel gained at i, cost[i] fuel spent travelling to i+1. Time: O(n). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn can_complete_circuit(gas: [int], cost: [int]) -> int is
+    let mut total: int = 0
+    let mut tank: int = 0
+    let mut start: int = 0
+    let mut i: int = 0
+    while i < gas.len() is
+        let diff: int = gas[i] - cost[i]
+        total += diff
+        tank += diff
+        if tank < 0 is
+            start = i + 1
+            tank = 0
+        end
+        i += 1
+    end
+    if total < 0 is return -1 end
+    return start
+end
+
+#[test]
+fn test_gas_station() is
+    assert_eq(can_complete_circuit([1, 2, 3, 4, 5], [3, 4, 5, 1, 2]), 3)
+    assert_eq(can_complete_circuit([2, 3, 4], [3, 4, 3]), -1)
+    assert_eq(can_complete_circuit([5], [4]), 0)
+    assert_eq(can_complete_circuit([3, 1, 1], [1, 2, 2]), 0)
+end

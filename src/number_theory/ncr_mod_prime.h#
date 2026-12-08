@@ -1,0 +1,36 @@
+;; Binomial coefficient C(n, k) modulo a prime p via factorial tables and Fermat inverses.
+;; Preprocessing O(n), each query O(log p). Requires n < p.
+using "2026"
+use "std -> test" from "test"
+
+fn mod_pow(base: int, exp: int, m: int) -> int is
+    let mut r: int = 1
+    let mut b: int = base % m
+    let mut e: int = exp
+    while e > 0 is
+        if e % 2 == 1 is r = r * b % m end
+        b = b * b % m
+        e = e / 2
+    end
+    return r
+end
+
+pub fn ncr_mod(n: int, k: int, p: int) -> int is
+    if k < 0 || k > n is return 0 end
+    let mut fact: [int] = [1]
+    let mut i: int = 1
+    while i <= n is
+        fact.push(fact[i - 1] * i % p)
+        i += 1
+    end
+    let denom: int = fact[k] * fact[n - k] % p
+    return fact[n] * mod_pow(denom, p - 2, p) % p
+end
+
+#[test]
+fn test_ncr_mod() is
+    assert_eq(ncr_mod(5, 2, 1000000007), 10)
+    assert_eq(ncr_mod(10, 3, 13), 3)
+    assert_eq(ncr_mod(100, 50, 1000000007), 538992043)
+    assert_eq(ncr_mod(4, 5, 7), 0)
+end

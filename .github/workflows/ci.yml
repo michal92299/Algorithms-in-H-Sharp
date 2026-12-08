@@ -1,0 +1,78 @@
+name: CI
+
+# Every algorithm file carries its own #[test] functions; `bit test` compiles each file with h#
+# and runs the tests one by one. The matrix shards the repository by category so the jobs stay short.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  HSHARP_COLOR: "0"
+
+jobs:
+  directory:
+    name: DIRECTORY.md is up to date
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/gen-directory.sh --check
+
+  test:
+    name: test (${{ matrix.category }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        category:
+          - backtracking
+          - bit_manipulation
+          - ciphers
+          - compression
+          - conversions
+          - data_structures
+          - dynamic_programming
+          - financial
+          - general
+          - geometry
+          - graph
+          - greedy
+          - hashing
+          - machine_learning
+          - math
+          - number_theory
+          - searching
+          - sorting
+          - string
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential g++ curl git ca-certificates
+
+      - name: H# + bit + std
+        uses: ./.github/actions/setup-hsharp
+
+      - name: bit test src/${{ matrix.category }}/
+        run: bit test "src/${{ matrix.category }}/"
+
+  coverage-of-categories:
+    name: every src/ category is in the matrix
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          missing=0
+          for d in src/*/; do
+            c="$(basename "$d")"
+            if ! grep -q -- "- $c\$" .github/workflows/ci.yml; then
+              echo "::error::category '$c' is missing from the CI matrix"; missing=1
+            fi
+          done
+          exit $missing

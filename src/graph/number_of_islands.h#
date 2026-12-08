@@ -1,0 +1,57 @@
+;; Number of islands: connected groups of 1s in a grid (4-connectivity), flood fill with a stack.
+;; The input grid is not modified. Time: O(rows * cols). Space: O(rows * cols).
+using "2026"
+use "std -> test" from "test"
+
+pub fn count_islands(grid: [[int]]) -> int is
+    let rows: int = grid.len()
+    if rows == 0 is return 0 end
+    let cols: int = grid[0].len()
+    let mut seen: [bool] = []
+    let mut i: int = 0
+    while i < rows * cols is
+        seen.push(false)
+        i += 1
+    end
+    let dr: [int] = [1, -1, 0, 0]
+    let dc: [int] = [0, 0, 1, -1]
+    let mut islands: int = 0
+    let mut r0: int = 0
+    while r0 < rows is
+        let mut c0: int = 0
+        while c0 < cols is
+            if grid[r0][c0] == 1 && !seen[r0 * cols + c0] is
+                islands += 1
+                let mut stack: [int] = [r0 * cols + c0]
+                seen[r0 * cols + c0] = true
+                while stack.len() > 0 is
+                    let cur: int = stack[stack.len() - 1]
+                    stack.pop()
+                    let mut d: int = 0
+                    while d < 4 is
+                        let nr: int = cur / cols + dr[d]
+                        let nc: int = cur % cols + dc[d]
+                        if nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] == 1 && !seen[nr * cols + nc] is
+                            seen[nr * cols + nc] = true
+                            stack.push(nr * cols + nc)
+                        end
+                        d += 1
+                    end
+                end
+            end
+            c0 += 1
+        end
+        r0 += 1
+    end
+    return islands
+end
+
+#[test]
+fn test_count_islands() is
+    let g: [[int]] = [[1, 1, 0, 0, 0], [1, 1, 0, 0, 0], [0, 0, 1, 0, 0], [0, 0, 0, 1, 1]]
+    assert_eq(count_islands(g), 3)
+    assert_eq(count_islands([[0, 0], [0, 0]]), 0)
+    assert_eq(count_islands([[1]]), 1)
+    assert_eq(count_islands([]), 0)
+    assert_eq(g[0][0], 1)
+end

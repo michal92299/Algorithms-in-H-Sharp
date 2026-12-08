@@ -1,0 +1,33 @@
+;; Perfect numbers: n equals the sum of its proper divisors (6, 28, 496, 8128, ...).
+;; Time: O(sqrt n). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn sum_proper_divisors(n: int) -> int is
+    if n < 2 is return 0 end
+    let mut s: int = 1
+    let mut i: int = 2
+    while i * i <= n is
+        if n % i == 0 is
+            s += i
+            if i != n / i is s += n / i end
+        end
+        i += 1
+    end
+    return s
+end
+
+pub fn is_perfect(n: int) -> bool is
+    return n > 1 && sum_proper_divisors(n) == n
+end
+
+#[test]
+fn test_perfect() is
+    assert_true(is_perfect(6))
+    assert_true(is_perfect(28))
+    assert_true(is_perfect(496))
+    assert_true(is_perfect(8128))
+    assert_true(!is_perfect(12))
+    assert_true(!is_perfect(1))
+    assert_eq(sum_proper_divisors(12), 16)
+end

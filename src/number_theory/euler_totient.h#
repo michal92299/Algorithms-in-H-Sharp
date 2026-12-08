@@ -1,0 +1,58 @@
+;; Euler's totient phi(n): count of integers in [1, n] coprime with n.
+;; Single value O(sqrt n); table for 0..n via sieve O(n log log n).
+using "2026"
+use "std -> test" from "test"
+
+pub fn phi(n: int) -> int is
+    let mut result: int = n
+    let mut m: int = n
+    let mut p: int = 2
+    while p * p <= m is
+        if m % p == 0 is
+            while m % p == 0 is m = m / p end
+            result -= result / p
+        end
+        p += 1
+    end
+    if m > 1 is result -= result / m end
+    return result
+end
+
+pub fn phi_table(n: int) -> [int] is
+    let mut t: [int] = []
+    let mut i: int = 0
+    while i <= n is
+        t.push(i)
+        i += 1
+    end
+    i = 2
+    while i <= n is
+        if t[i] == i is
+            let mut j: int = i
+            while j <= n is
+                t[j] = t[j] - t[j] / i
+                j += i
+            end
+        end
+        i += 1
+    end
+    return t
+end
+
+#[test]
+fn test_phi() is
+    assert_eq(phi(1), 1)
+    assert_eq(phi(9), 6)
+    assert_eq(phi(10), 4)
+    assert_eq(phi(97), 96)
+    assert_eq(phi(36), 12)
+end
+
+#[test]
+fn test_phi_table() is
+    let t: [int] = phi_table(20)
+    assert_eq(t[1], 1)
+    assert_eq(t[12], 4)
+    assert_eq(t[20], 8)
+    assert_eq(t[13], 12)
+end

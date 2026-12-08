@@ -1,0 +1,48 @@
+;; Shell sort — insertion sort over decreasing gaps (Knuth sequence 1, 4, 13, ...).
+;; Time: O(n^(3/2)) with Knuth gaps. Space: O(1). Not stable, in place.
+using "2026"
+use "std -> test" from "test"
+
+pub fn shell_sort(mut arr: [int]) is
+    let n: int = arr.len()
+    let mut gap: int = 1
+    while gap < n / 3 is gap = gap * 3 + 1 end
+    while gap >= 1 is
+        let mut i: int = gap
+        while i < n is
+            let key: int = arr[i]
+            let mut j: int = i
+            while j >= gap && arr[j - gap] > key is
+                arr[j] = arr[j - gap]
+                j -= gap
+            end
+            arr[j] = key
+            i += 1
+        end
+        gap = gap / 3
+    end
+end
+
+#[test]
+fn test_shell_sort() is
+    let mut a: [int] = [23, 12, 1, 8, 34, 54, 2, 3]
+    shell_sort(a)
+    assert_eq(a[0], 1)
+    assert_eq(a[1], 2)
+    assert_eq(a[2], 3)
+    assert_eq(a[3], 8)
+    assert_eq(a[4], 12)
+    assert_eq(a[5], 23)
+    assert_eq(a[6], 34)
+    assert_eq(a[7], 54)
+end
+
+#[test]
+fn test_shell_sort_edge() is
+    let mut e: [int] = []
+    shell_sort(e)
+    assert_eq(e.len(), 0)
+    let mut o: [int] = [1]
+    shell_sort(o)
+    assert_eq(o[0], 1)
+end

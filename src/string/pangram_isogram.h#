@@ -1,0 +1,53 @@
+;; Pangram: uses every letter a-z at least once. Isogram: no letter repeats.
+;; Case-insensitive; non-letters ignored. Time: O(n). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+fn counts(s: string) -> [int] is
+    let mut c: [int] = []
+    let mut i: int = 0
+    while i < 26 is
+        c.push(0)
+        i += 1
+    end
+    i = 0
+    while i < s.len() is
+        let b: int = byte_at(s, i)
+        if b >= 65 && b <= 90 is c[b - 65] = c[b - 65] + 1 end
+        if b >= 97 && b <= 122 is c[b - 97] = c[b - 97] + 1 end
+        i += 1
+    end
+    return c
+end
+
+pub fn is_pangram(s: string) -> bool is
+    let c: [int] = counts(s)
+    for v in c is
+        if v == 0 is return false end
+    end
+    return true
+end
+
+pub fn is_isogram(s: string) -> bool is
+    let c: [int] = counts(s)
+    for v in c is
+        if v > 1 is return false end
+    end
+    return true
+end
+
+#[test]
+fn test_pangram() is
+    assert_true(is_pangram("The quick brown fox jumps over the lazy dog"))
+    assert_true(!is_pangram("Hello world"))
+    assert_true(!is_pangram(""))
+end
+
+#[test]
+fn test_isogram() is
+    assert_true(is_isogram("lumberjack"))
+    assert_true(is_isogram("six-year-old"))
+    assert_true(is_isogram(""))
+    assert_true(!is_isogram("Alphabet"))
+    assert_true(is_isogram("background"))
+end

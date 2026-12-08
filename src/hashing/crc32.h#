@@ -1,0 +1,31 @@
+;; CRC-32 (IEEE 802.3, reflected polynomial 0xEDB88320), bitwise implementation.
+;; Time: O(8n). Space: O(1). check("123456789") == 0xCBF43926.
+using "2026"
+use "std -> test" from "test"
+
+pub fn crc32(s: string) -> int is
+    let mut crc: int = 0xFFFFFFFF
+    let mut i: int = 0
+    while i < s.len() is
+        crc = crc ^ byte_at(s, i)
+        let mut bit: int = 0
+        while bit < 8 is
+            if (crc & 1) == 1 is
+                crc = (crc >> 1) ^ 0xEDB88320
+            else is
+                crc = crc >> 1
+            end
+            bit += 1
+        end
+        i += 1
+    end
+    return crc ^ 0xFFFFFFFF
+end
+
+#[test]
+fn test_crc32() is
+    assert_eq(crc32(""), 0)
+    assert_eq(crc32("123456789"), 0xCBF43926)
+    assert_eq(crc32("a"), 0xE8B7BE43)
+    assert_eq(crc32("The quick brown fox jumps over the lazy dog"), 0x414FA339)
+end

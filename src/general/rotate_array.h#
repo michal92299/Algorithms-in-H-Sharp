@@ -1,0 +1,52 @@
+;; Rotate an array right by k positions in place using the three-reversal trick.
+;; Time: O(n). Space: O(1). k may exceed n or be negative (rotates left).
+using "2026"
+use "std -> test" from "test"
+
+fn reverse_range(a: [int], lo: int, hi: int) is
+    let mut i: int = lo
+    let mut j: int = hi
+    while i < j is
+        let t: int = a[i]
+        a[i] = a[j]
+        a[j] = t
+        i += 1
+        j -= 1
+    end
+end
+
+pub fn rotate_right(mut a: [int], k: int) is
+    let n: int = a.len()
+    if n < 2 is return end
+    let s: int = ((k % n) + n) % n
+    if s == 0 is return end
+    reverse_range(a, 0, n - 1)
+    reverse_range(a, 0, s - 1)
+    reverse_range(a, s, n - 1)
+end
+
+#[test]
+fn test_rotate_right() is
+    let mut a: [int] = [1, 2, 3, 4, 5, 6, 7]
+    rotate_right(a, 3)
+    assert_eq(a[0], 5)
+    assert_eq(a[1], 6)
+    assert_eq(a[2], 7)
+    assert_eq(a[3], 1)
+    assert_eq(a[6], 4)
+end
+
+#[test]
+fn test_rotate_edge_cases() is
+    let mut b: [int] = [1, 2, 3]
+    rotate_right(b, 3)
+    assert_eq(b[0], 1)
+    rotate_right(b, -1)
+    assert_eq(b[0], 2)
+    assert_eq(b[2], 1)
+    rotate_right(b, 10)
+    assert_eq(b[0], 1)
+    let mut e: [int] = []
+    rotate_right(e, 5)
+    assert_eq(e.len(), 0)
+end

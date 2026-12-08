@@ -1,0 +1,57 @@
+;; Linear (Euler) sieve — every composite is crossed out exactly once.
+;; Produces the primes and the smallest prime factor of each number up to n.
+;; Time: O(n). Space: O(n).
+using "2026"
+use "std -> test" from "test"
+
+pub fn smallest_prime_factors(n: int) -> [int] is
+    let mut spf: [int] = []
+    let mut i: int = 0
+    while i <= n is
+        spf.push(0)
+        i += 1
+    end
+    let mut primes: [int] = []
+    i = 2
+    while i <= n is
+        if spf[i] == 0 is
+            spf[i] = i
+            primes.push(i)
+        end
+        let mut j: int = 0
+        while j < primes.len() && primes[j] <= spf[i] && i * primes[j] <= n is
+            spf[i * primes[j]] = primes[j]
+            j += 1
+        end
+        i += 1
+    end
+    return spf
+end
+
+pub fn linear_sieve(n: int) -> [int] is
+    let spf: [int] = smallest_prime_factors(n)
+    let mut primes: [int] = []
+    let mut i: int = 2
+    while i <= n is
+        if spf[i] == i is primes.push(i) end
+        i += 1
+    end
+    return primes
+end
+
+#[test]
+fn test_linear_sieve() is
+    let p: [int] = linear_sieve(50)
+    assert_eq(p.len(), 15)
+    assert_eq(p[14], 47)
+    assert_eq(linear_sieve(1000).len(), 168)
+end
+
+#[test]
+fn test_spf() is
+    let s: [int] = smallest_prime_factors(30)
+    assert_eq(s[12], 2)
+    assert_eq(s[15], 3)
+    assert_eq(s[29], 29)
+    assert_eq(s[25], 5)
+end

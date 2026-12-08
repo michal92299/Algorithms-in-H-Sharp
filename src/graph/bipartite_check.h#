@@ -1,0 +1,44 @@
+;; Bipartite check (2-colouring) of an undirected graph with BFS. Handles disconnected graphs.
+;; Time: O(V + E). Space: O(V).
+using "2026"
+use "std -> test" from "test"
+
+pub fn is_bipartite(adj: [[int]]) -> bool is
+    let n: int = adj.len()
+    let mut color: [int] = []
+    let mut i: int = 0
+    while i < n is
+        color.push(-1)
+        i += 1
+    end
+    let mut s: int = 0
+    while s < n is
+        if color[s] == -1 is
+            color[s] = 0
+            let mut queue: [int] = [s]
+            let mut head: int = 0
+            while head < queue.len() is
+                let u: int = queue[head]
+                head += 1
+                for v in adj[u] is
+                    if color[v] == -1 is
+                        color[v] = 1 - color[u]
+                        queue.push(v)
+                    elsif color[v] == color[u] is
+                        return false
+                    end
+                end
+            end
+        end
+        s += 1
+    end
+    return true
+end
+
+#[test]
+fn test_bipartite() is
+    assert_true(is_bipartite([[1, 3], [0, 2], [1, 3], [0, 2]]))
+    assert_true(!is_bipartite([[1, 2], [0, 2], [0, 1]]))
+    assert_true(is_bipartite([]))
+    assert_true(is_bipartite([[], [2], [1]]))
+end

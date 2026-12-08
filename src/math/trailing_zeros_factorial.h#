@@ -1,0 +1,23 @@
+;; Number of trailing zeros of n! = sum of floor(n / 5^k).
+;; Time: O(log n). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn trailing_zeros_factorial(n: int) -> int is
+    let mut count: int = 0
+    let mut p: int = 5
+    while p <= n is
+        count += n / p
+        p *= 5
+    end
+    return count
+end
+
+#[test]
+fn test_trailing_zeros() is
+    assert_eq(trailing_zeros_factorial(5), 1)
+    assert_eq(trailing_zeros_factorial(10), 2)
+    assert_eq(trailing_zeros_factorial(25), 6)
+    assert_eq(trailing_zeros_factorial(100), 24)
+    assert_eq(trailing_zeros_factorial(4), 0)
+end

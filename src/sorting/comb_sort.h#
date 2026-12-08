@@ -1,0 +1,43 @@
+;; Comb sort — bubble sort with a shrinking gap (factor 1.3 ~ 10/13).
+;; Time: O(n^2) worst, ~O(n log n) average. Space: O(1). Not stable, in place.
+using "2026"
+use "std -> test" from "test"
+
+pub fn comb_sort(mut arr: [int]) is
+    let n: int = arr.len()
+    let mut gap: int = n
+    let mut swapped: bool = true
+    while gap > 1 || swapped is
+        gap = gap * 10 / 13
+        if gap < 1 is gap = 1 end
+        swapped = false
+        let mut i: int = 0
+        while i + gap < n is
+            if arr[i] > arr[i + gap] is
+                let t: int = arr[i]
+                arr[i] = arr[i + gap]
+                arr[i + gap] = t
+                swapped = true
+            end
+            i += 1
+        end
+    end
+end
+
+#[test]
+fn test_comb_sort() is
+    let mut a: [int] = [8, 4, 1, 56, 3, -44, 23, -6, 28, 0]
+    comb_sort(a)
+    assert_eq(a[0], -44)
+    assert_eq(a[1], -6)
+    assert_eq(a[2], 0)
+    assert_eq(a[3], 1)
+    assert_eq(a[9], 56)
+end
+
+#[test]
+fn test_comb_sort_edge() is
+    let mut e: [int] = []
+    comb_sort(e)
+    assert_eq(e.len(), 0)
+end

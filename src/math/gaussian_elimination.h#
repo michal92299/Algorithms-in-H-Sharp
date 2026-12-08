@@ -1,0 +1,85 @@
+;; Gaussian elimination with partial pivoting: solves A x = b for a square system.
+;; Time: O(n^3). Space: O(n^2). Returns an empty array when the matrix is singular.
+using "2026"
+use "std -> test" from "test"
+
+fn fabs(x: f64) -> f64 is
+    if x < 0.0 is return 0.0 - x end
+    return x
+end
+
+pub fn solve(a_in: [[f64]], b_in: [f64]) -> [f64] is
+    let n: int = b_in.len()
+    let mut m: [[f64]] = []
+    let mut i: int = 0
+    while i < n is
+        let mut row: [f64] = []
+        let mut j: int = 0
+        while j < n is
+            row.push(a_in[i][j])
+            j += 1
+        end
+        row.push(b_in[i])
+        m.push(row)
+        i += 1
+    end
+    let mut col: int = 0
+    while col < n is
+        let mut piv: int = col
+        let mut r: int = col + 1
+        while r < n is
+            if fabs(m[r][col]) > fabs(m[piv][col]) is piv = r end
+            r += 1
+        end
+        if fabs(m[piv][col]) < 0.000000001 is return [] end
+        let tmp: [f64] = m[col]
+        m[col] = m[piv]
+        m[piv] = tmp
+        r = col + 1
+        while r < n is
+            let factor: f64 = m[r][col] / m[col][col]
+            let mut c: int = col
+            while c <= n is
+                m[r][c] = m[r][c] - factor * m[col][c]
+                c += 1
+            end
+            r += 1
+        end
+        col += 1
+    end
+    let mut x: [f64] = []
+    i = 0
+    while i < n is
+        x.push(0.0)
+        i += 1
+    end
+    i = n - 1
+    while i >= 0 is
+        let mut s: f64 = m[i][n]
+        let mut j: int = i + 1
+        while j < n is
+            s -= m[i][j] * x[j]
+            j += 1
+        end
+        x[i] = s / m[i][i]
+        i -= 1
+    end
+    return x
+end
+
+#[test]
+fn test_solve_3x3() is
+    let a: [[f64]] = [[2.0, 1.0, -1.0], [-3.0, -1.0, 2.0], [-2.0, 1.0, 2.0]]
+    let b: [f64] = [8.0, -11.0, -3.0]
+    let x: [f64] = solve(a, b)
+    assert_eq(x.len(), 3)
+    assert_true(fabs(x[0] - 2.0) < 0.000001)
+    assert_true(fabs(x[1] - 3.0) < 0.000001)
+    assert_true(fabs(x[2] + 1.0) < 0.000001)
+end
+
+#[test]
+fn test_solve_singular() is
+    let a: [[f64]] = [[1.0, 2.0], [2.0, 4.0]]
+    assert_eq(solve(a, [1.0, 2.0]).len(), 0)
+end

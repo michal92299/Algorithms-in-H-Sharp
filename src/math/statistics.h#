@@ -1,0 +1,94 @@
+;; Basic statistics on integer arrays: sum, mean, median, mode, variance, range.
+;; Median sorts a copy (insertion sort), so the input is not modified.
+using "2026"
+use "std -> test" from "test"
+
+fn fabs(x: f64) -> f64 is
+    if x < 0.0 is return 0.0 - x end
+    return x
+end
+
+pub fn sum(a: [int]) -> int is
+    let mut s: int = 0
+    for v in a is s += v end
+    return s
+end
+
+pub fn mean(a: [int]) -> f64 is
+    return (sum(a) as f64) / (a.len() as f64)
+end
+
+fn sorted_copy(a: [int]) -> [int] is
+    let mut r: [int] = []
+    for v in a is r.push(v) end
+    let mut i: int = 1
+    while i < r.len() is
+        let key: int = r[i]
+        let mut j: int = i - 1
+        while j >= 0 && r[j] > key is
+            r[j + 1] = r[j]
+            j -= 1
+        end
+        r[j + 1] = key
+        i += 1
+    end
+    return r
+end
+
+pub fn median(a: [int]) -> f64 is
+    let s: [int] = sorted_copy(a)
+    let n: int = s.len()
+    if n % 2 == 1 is return s[n / 2] as f64 end
+    return ((s[n / 2 - 1] + s[n / 2]) as f64) / 2.0
+end
+
+;; Smallest value among the most frequent ones.
+pub fn mode(a: [int]) -> int is
+    let s: [int] = sorted_copy(a)
+    let mut best: int = s[0]
+    let mut best_count: int = 0
+    let mut i: int = 0
+    while i < s.len() is
+        let mut j: int = i
+        while j < s.len() && s[j] == s[i] is j += 1 end
+        if j - i > best_count is
+            best_count = j - i
+            best = s[i]
+        end
+        i = j
+    end
+    return best
+end
+
+pub fn variance(a: [int]) -> f64 is
+    let m: f64 = mean(a)
+    let mut acc: f64 = 0.0
+    for v in a is
+        let d: f64 = (v as f64) - m
+        acc += d * d
+    end
+    return acc / (a.len() as f64)
+end
+
+pub fn value_range(a: [int]) -> int is
+    let s: [int] = sorted_copy(a)
+    return s[s.len() - 1] - s[0]
+end
+
+#[test]
+fn test_mean_median() is
+    let a: [int] = [3, 1, 4, 1, 5]
+    assert_eq(sum(a), 14)
+    assert_true(fabs(mean(a) - 2.8) < 0.000001)
+    assert_true(fabs(median(a) - 3.0) < 0.000001)
+    assert_true(fabs(median([1, 2, 3, 4]) - 2.5) < 0.000001)
+    assert_eq(a[0], 3)
+end
+
+#[test]
+fn test_mode_variance_range() is
+    assert_eq(mode([2, 3, 3, 5, 5, 1]), 3)
+    assert_eq(mode([9]), 9)
+    assert_true(fabs(variance([2, 4, 4, 4, 5, 5, 7, 9]) - 4.0) < 0.000001)
+    assert_eq(value_range([7, -2, 10, 3]), 12)
+end

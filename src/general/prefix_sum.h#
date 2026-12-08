@@ -1,0 +1,64 @@
+;; Prefix sums: O(1) range-sum queries after O(n) preprocessing, plus a 2-D variant.
+;; prefix[i] = sum of a[0..i). Range [l, r] inclusive = prefix[r + 1] - prefix[l].
+using "2026"
+use "std -> test" from "test"
+
+pub fn build_prefix(a: [int]) -> [int] is
+    let mut p: [int] = [0]
+    for x in a is p.push(p[p.len() - 1] + x) end
+    return p
+end
+
+pub fn range_sum(prefix: [int], l: int, r: int) -> int is
+    return prefix[r + 1] - prefix[l]
+end
+
+pub fn build_prefix_2d(m: [[int]]) -> [[int]] is
+    let rows: int = m.len()
+    let cols: int = if rows == 0 then 0 else m[0].len()
+    let mut p: [[int]] = []
+    let mut r: int = 0
+    while r <= rows is
+        let mut row: [int] = []
+        let mut c: int = 0
+        while c <= cols is
+            row.push(0)
+            c += 1
+        end
+        p.push(row)
+        r += 1
+    end
+    r = 1
+    while r <= rows is
+        let mut c: int = 1
+        while c <= cols is
+            p[r][c] = m[r - 1][c - 1] + p[r - 1][c] + p[r][c - 1] - p[r - 1][c - 1]
+            c += 1
+        end
+        r += 1
+    end
+    return p
+end
+
+;; Sum of the rectangle with corners (r1, c1) and (r2, c2), inclusive.
+pub fn rect_sum(p: [[int]], r1: int, c1: int, r2: int, c2: int) -> int is
+    return p[r2 + 1][c2 + 1] - p[r1][c2 + 1] - p[r2 + 1][c1] + p[r1][c1]
+end
+
+#[test]
+fn test_prefix_sum_1d() is
+    let p: [int] = build_prefix([3, 1, 4, 1, 5, 9, 2, 6])
+    assert_eq(p.len(), 9)
+    assert_eq(range_sum(p, 0, 7), 31)
+    assert_eq(range_sum(p, 2, 4), 10)
+    assert_eq(range_sum(p, 5, 5), 9)
+end
+
+#[test]
+fn test_prefix_sum_2d() is
+    let p: [[int]] = build_prefix_2d([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+    assert_eq(rect_sum(p, 0, 0, 2, 2), 45)
+    assert_eq(rect_sum(p, 1, 1, 2, 2), 28)
+    assert_eq(rect_sum(p, 0, 1, 1, 2), 16)
+    assert_eq(rect_sum(p, 2, 0, 2, 0), 7)
+end

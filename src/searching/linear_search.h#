@@ -1,0 +1,23 @@
+;; Linear search — scans left to right. Returns the index of the first match or -1.
+;; Time: O(n). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn linear_search(arr: [int], target: int) -> int is
+    let mut i: int = 0
+    while i < arr.len() is
+        if arr[i] == target is return i end
+        i += 1
+    end
+    return -1
+end
+
+#[test]
+fn test_linear_search() is
+    let a: [int] = [4, 8, 15, 16, 23, 42]
+    assert_eq(linear_search(a, 15), 2)
+    assert_eq(linear_search(a, 4), 0)
+    assert_eq(linear_search(a, 42), 5)
+    assert_eq(linear_search(a, 99), -1)
+    assert_eq(linear_search([], 1), -1)
+end

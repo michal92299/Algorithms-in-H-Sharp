@@ -1,0 +1,67 @@
+;; Quick sort — Lomuto partition with median-of-three pivot selection.
+;; Time: O(n log n) average, O(n^2) worst. Space: O(log n) stack. Not stable, in place.
+using "2026"
+use "std -> test" from "test"
+
+fn swap(arr: [int], i: int, j: int) is
+    let t: int = arr[i]
+    arr[i] = arr[j]
+    arr[j] = t
+end
+
+fn partition(arr: [int], lo: int, hi: int) -> int is
+    let mid: int = lo + (hi - lo) / 2
+    if arr[mid] < arr[lo] is swap(arr, mid, lo) end
+    if arr[hi] < arr[lo] is swap(arr, hi, lo) end
+    if arr[hi] < arr[mid] is swap(arr, hi, mid) end
+    swap(arr, mid, hi)
+    let pivot: int = arr[hi]
+    let mut i: int = lo
+    let mut j: int = lo
+    while j < hi is
+        if arr[j] < pivot is
+            swap(arr, i, j)
+            i += 1
+        end
+        j += 1
+    end
+    swap(arr, i, hi)
+    return i
+end
+
+fn quick(arr: [int], lo: int, hi: int) is
+    if lo >= hi is return end
+    let p: int = partition(arr, lo, hi)
+    quick(arr, lo, p - 1)
+    quick(arr, p + 1, hi)
+end
+
+pub fn quick_sort(mut arr: [int]) is
+    if arr.len() < 2 is return end
+    quick(arr, 0, arr.len() - 1)
+end
+
+#[test]
+fn test_quick_sort() is
+    let mut a: [int] = [10, 7, 8, 9, 1, 5, 5, -3]
+    quick_sort(a)
+    assert_eq(a[0], -3)
+    assert_eq(a[1], 1)
+    assert_eq(a[2], 5)
+    assert_eq(a[3], 5)
+    assert_eq(a[4], 7)
+    assert_eq(a[5], 8)
+    assert_eq(a[6], 9)
+    assert_eq(a[7], 10)
+end
+
+#[test]
+fn test_quick_sort_sorted_and_equal() is
+    let mut a: [int] = [1, 2, 3, 4, 5]
+    quick_sort(a)
+    assert_eq(a[4], 5)
+    let mut b: [int] = [4, 4, 4, 4]
+    quick_sort(b)
+    assert_eq(b[0], 4)
+    assert_eq(b[3], 4)
+end

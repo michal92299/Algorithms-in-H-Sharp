@@ -1,0 +1,41 @@
+;; Boyer–Moore–Horspool substring search with a bad-character shift table.
+;; Time: O(n*m) worst, ~O(n/m) typical. Space: O(256). Returns every start index.
+using "2026"
+use "std -> test" from "test"
+
+pub fn horspool_search(text: string, pattern: string) -> [int] is
+    let mut found: [int] = []
+    let n: int = text.len()
+    let m: int = pattern.len()
+    if m == 0 || m > n is return found end
+    let mut shift: [int] = []
+    let mut i: int = 0
+    while i < 256 is
+        shift.push(m)
+        i += 1
+    end
+    i = 0
+    while i < m - 1 is
+        shift[byte_at(pattern, i)] = m - 1 - i
+        i += 1
+    end
+    let mut pos: int = 0
+    while pos + m <= n is
+        let mut j: int = m - 1
+        while j >= 0 && byte_at(pattern, j) == byte_at(text, pos + j) is j -= 1 end
+        if j < 0 is found.push(pos) end
+        pos += shift[byte_at(text, pos + m - 1)]
+    end
+    return found
+end
+
+#[test]
+fn test_horspool() is
+    let r: [int] = horspool_search("TRUSTHARDTOOTHBRUSHES", "TOOTH")
+    assert_eq(r.len(), 1)
+    assert_eq(r[0], 9)
+    assert_eq(horspool_search("aaaa", "aa").len(), 3)
+    assert_eq(horspool_search("abc", "abcd").len(), 0)
+    assert_eq(horspool_search("abc", "").len(), 0)
+    assert_eq(horspool_search("hello world", "o")[1], 7)
+end

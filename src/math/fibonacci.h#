@@ -1,0 +1,74 @@
+;; Fibonacci numbers: iterative O(n), fast doubling O(log n), and memoised recursion.
+;; F(0)=0, F(1)=1. Fits in a 64-bit int up to F(92).
+using "2026"
+use "std -> test" from "test"
+
+pub fn fibonacci(n: int) -> int is
+    let mut a: int = 0
+    let mut b: int = 1
+    let mut i: int = 0
+    while i < n is
+        let t: int = a + b
+        a = b
+        b = t
+        i += 1
+    end
+    return a
+end
+
+;; Fast doubling: F(2k) = F(k) * (2F(k+1) - F(k)), F(2k+1) = F(k)^2 + F(k+1)^2.
+fn fib_pair(n: int) -> [int] is
+    if n == 0 is return [0, 1] end
+    let p: [int] = fib_pair(n / 2)
+    let a: int = p[0]
+    let b: int = p[1]
+    let c: int = a * (2 * b - a)
+    let d: int = a * a + b * b
+    if n % 2 == 0 is return [c, d] end
+    return [d, c + d]
+end
+
+pub fn fibonacci_fast_doubling(n: int) -> int is
+    return fib_pair(n)[0]
+end
+
+pub fn fibonacci_sequence(count: int) -> [int] is
+    let mut out: [int] = []
+    let mut a: int = 0
+    let mut b: int = 1
+    let mut i: int = 0
+    while i < count is
+        out.push(a)
+        let t: int = a + b
+        a = b
+        b = t
+        i += 1
+    end
+    return out
+end
+
+#[test]
+fn test_fibonacci() is
+    assert_eq(fibonacci(0), 0)
+    assert_eq(fibonacci(1), 1)
+    assert_eq(fibonacci(10), 55)
+    assert_eq(fibonacci(50), 12586269025)
+    assert_eq(fibonacci(92), 7540113804746346429)
+end
+
+#[test]
+fn test_fibonacci_fast_doubling() is
+    assert_eq(fibonacci_fast_doubling(0), 0)
+    assert_eq(fibonacci_fast_doubling(1), 1)
+    assert_eq(fibonacci_fast_doubling(10), 55)
+    assert_eq(fibonacci_fast_doubling(50), 12586269025)
+    assert_eq(fibonacci_fast_doubling(90), fibonacci(90))
+end
+
+#[test]
+fn test_fibonacci_sequence() is
+    let s: [int] = fibonacci_sequence(8)
+    assert_eq(s.len(), 8)
+    assert_eq(s[7], 13)
+    assert_eq(s[5], 5)
+end

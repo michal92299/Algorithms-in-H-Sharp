@@ -1,0 +1,67 @@
+;; Conway's Game of Life: one generation step on a finite grid (cells outside are dead).
+;; 1 = alive, 0 = dead. Returns a new grid; the input is not modified. Time: O(rows * cols).
+using "2026"
+use "std -> test" from "test"
+
+pub fn life_step(g: [[int]]) -> [[int]] is
+    let rows: int = g.len()
+    let mut out: [[int]] = []
+    let mut r: int = 0
+    while r < rows is
+        let cols: int = g[r].len()
+        let mut row: [int] = []
+        let mut c: int = 0
+        while c < cols is
+            let mut alive: int = 0
+            let mut dr: int = -1
+            while dr <= 1 is
+                let mut dc: int = -1
+                while dc <= 1 is
+                    if !(dr == 0 && dc == 0) is
+                        let nr: int = r + dr
+                        let nc: int = c + dc
+                        if nr >= 0 && nr < rows && nc >= 0 && nc < g[nr].len() is alive += g[nr][nc] end
+                    end
+                    dc += 1
+                end
+                dr += 1
+            end
+            if g[r][c] == 1 && (alive == 2 || alive == 3) is
+                row.push(1)
+            elsif g[r][c] == 0 && alive == 3 is
+                row.push(1)
+            else is
+                row.push(0)
+            end
+            c += 1
+        end
+        out.push(row)
+        r += 1
+    end
+    return out
+end
+
+#[test]
+fn test_blinker_oscillates() is
+    let horizontal: [[int]] = [[0, 0, 0], [1, 1, 1], [0, 0, 0]]
+    let vertical: [[int]] = life_step(horizontal)
+    assert_eq(vertical[0][1], 1)
+    assert_eq(vertical[1][1], 1)
+    assert_eq(vertical[2][1], 1)
+    assert_eq(vertical[1][0], 0)
+    assert_eq(vertical[1][2], 0)
+    let back: [[int]] = life_step(vertical)
+    assert_eq(back[1][0], 1)
+    assert_eq(back[1][2], 1)
+    assert_eq(back[0][1], 0)
+end
+
+#[test]
+fn test_block_is_stable_and_empty() is
+    let block: [[int]] = [[1, 1], [1, 1]]
+    let next: [[int]] = life_step(block)
+    assert_eq(next[0][0], 1)
+    assert_eq(next[1][1], 1)
+    assert_eq(life_step([]).len(), 0)
+    assert_eq(life_step([[1]])[0][0], 0)
+end

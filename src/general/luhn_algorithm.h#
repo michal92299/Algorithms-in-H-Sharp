@@ -1,0 +1,38 @@
+;; Luhn checksum (credit card numbers, IMEI, ...). Spaces are ignored; any other non-digit is invalid.
+;; Time: O(n). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn luhn_valid(s: string) -> bool is
+    let mut sum: int = 0
+    let mut digits: int = 0
+    let mut i: int = s.len() - 1
+    while i >= 0 is
+        let c: int = byte_at(s, i)
+        if c == 32 is
+            i -= 1
+            continue
+        end
+        if c < 48 || c > 57 is return false end
+        let mut d: int = c - 48
+        if digits % 2 == 1 is
+            d = d * 2
+            if d > 9 is d -= 9 end
+        end
+        sum += d
+        digits += 1
+        i -= 1
+    end
+    return digits > 1 && sum % 10 == 0
+end
+
+#[test]
+fn test_luhn() is
+    assert_true(luhn_valid("4539 3195 0343 6467"))
+    assert_true(luhn_valid("79927398713"))
+    assert_true(luhn_valid("059"))
+    assert_true(!luhn_valid("8273 1232 7352 0569"))
+    assert_true(!luhn_valid("0"))
+    assert_true(!luhn_valid(""))
+    assert_true(!luhn_valid("12a4"))
+end

@@ -1,0 +1,44 @@
+;; Selection sort — repeatedly selects the minimum of the unsorted suffix.
+;; Time: O(n^2) always. Space: O(1). Not stable, in place; at most n-1 swaps.
+using "2026"
+use "std -> test" from "test"
+
+pub fn selection_sort(mut arr: [int]) is
+    let n: int = arr.len()
+    let mut i: int = 0
+    while i < n - 1 is
+        let mut min_idx: int = i
+        let mut j: int = i + 1
+        while j < n is
+            if arr[j] < arr[min_idx] is min_idx = j end
+            j += 1
+        end
+        if min_idx != i is
+            let t: int = arr[i]
+            arr[i] = arr[min_idx]
+            arr[min_idx] = t
+        end
+        i += 1
+    end
+end
+
+#[test]
+fn test_selection_sort() is
+    let mut a: [int] = [64, 25, 12, 22, 11]
+    selection_sort(a)
+    assert_eq(a[0], 11)
+    assert_eq(a[1], 12)
+    assert_eq(a[2], 22)
+    assert_eq(a[3], 25)
+    assert_eq(a[4], 64)
+end
+
+#[test]
+fn test_selection_sort_duplicates() is
+    let mut a: [int] = [2, 2, 1, 1]
+    selection_sort(a)
+    assert_eq(a[0], 1)
+    assert_eq(a[1], 1)
+    assert_eq(a[2], 2)
+    assert_eq(a[3], 2)
+end

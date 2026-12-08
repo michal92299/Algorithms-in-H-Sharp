@@ -1,0 +1,48 @@
+;; Bellman–Ford shortest paths — handles negative weights and detects negative cycles.
+;; Edges are [u, v, w]. Returns an empty array when a negative cycle is reachable from src.
+;; Time: O(V*E). Space: O(V).
+using "2026"
+use "std -> test" from "test"
+
+pub fn inf() -> int is return 4611686018427387903 end
+
+pub fn bellman_ford(n: int, edges: [[int]], src: int) -> [int] is
+    let mut dist: [int] = []
+    let mut i: int = 0
+    while i < n is
+        dist.push(inf())
+        i += 1
+    end
+    dist[src] = 0
+    let mut round: int = 1
+    while round < n is
+        let mut changed: bool = false
+        for e in edges is
+            if dist[e[0]] < inf() && dist[e[0]] + e[2] < dist[e[1]] is
+                dist[e[1]] = dist[e[0]] + e[2]
+                changed = true
+            end
+        end
+        if !changed is break end
+        round += 1
+    end
+    for e in edges is
+        if dist[e[0]] < inf() && dist[e[0]] + e[2] < dist[e[1]] is return [] end
+    end
+    return dist
+end
+
+#[test]
+fn test_bellman_ford_negative_edges() is
+    let edges: [[int]] = [[0, 1, 4], [0, 2, 5], [1, 2, -3], [2, 3, 4]]
+    let d: [int] = bellman_ford(4, edges, 0)
+    assert_eq(d[1], 4)
+    assert_eq(d[2], 1)
+    assert_eq(d[3], 5)
+end
+
+#[test]
+fn test_bellman_ford_negative_cycle() is
+    let edges: [[int]] = [[0, 1, 1], [1, 2, -1], [2, 1, -1]]
+    assert_eq(bellman_ford(3, edges, 0).len(), 0)
+end

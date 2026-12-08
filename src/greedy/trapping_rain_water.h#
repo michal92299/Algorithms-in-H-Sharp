@@ -1,0 +1,31 @@
+;; Trapping rain water: units of water held between bars of the given heights (two pointers).
+;; Time: O(n). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn trap(h: [int]) -> int is
+    let mut l: int = 0
+    let mut r: int = h.len() - 1
+    let mut left_max: int = 0
+    let mut right_max: int = 0
+    let mut water: int = 0
+    while l < r is
+        if h[l] < h[r] is
+            if h[l] >= left_max is left_max = h[l] else is water += left_max - h[l] end
+            l += 1
+        else is
+            if h[r] >= right_max is right_max = h[r] else is water += right_max - h[r] end
+            r -= 1
+        end
+    end
+    return water
+end
+
+#[test]
+fn test_trap() is
+    assert_eq(trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]), 6)
+    assert_eq(trap([4, 2, 0, 3, 2, 5]), 9)
+    assert_eq(trap([]), 0)
+    assert_eq(trap([3]), 0)
+    assert_eq(trap([1, 2, 3]), 0)
+end

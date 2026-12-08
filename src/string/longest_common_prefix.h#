@@ -1,0 +1,32 @@
+;; Longest common prefix of a list of strings (vertical scanning).
+;; Time: O(S) where S is the total length of all strings. Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn longest_common_prefix(strs: [string]) -> string is
+    if strs.len() == 0 is return "" end
+    let first: string = strs[0]
+    let mut i: int = 0
+    while i < first.len() is
+        let c: int = byte_at(first, i)
+        let mut k: int = 1
+        while k < strs.len() is
+            if i >= strs[k].len() || byte_at(strs[k], i) != c is
+                return string_slice(first, 0, i)
+            end
+            k += 1
+        end
+        i += 1
+    end
+    return first
+end
+
+#[test]
+fn test_lcp() is
+    assert_true(longest_common_prefix(["flower", "flow", "flight"]) == "fl")
+    assert_true(longest_common_prefix(["dog", "racecar", "car"]) == "")
+    assert_true(longest_common_prefix(["same", "same"]) == "same")
+    assert_true(longest_common_prefix(["alone"]) == "alone")
+    assert_true(longest_common_prefix([]) == "")
+    assert_true(longest_common_prefix(["ab", "a", "abc"]) == "a")
+end

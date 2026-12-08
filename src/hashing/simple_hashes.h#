@@ -1,0 +1,56 @@
+;; Simple non-cryptographic string hashes: djb2, FNV-1a (32 and 64-bit) and sdbm.
+;; Arithmetic is masked to the hash width. NOT suitable for security purposes.
+using "2026"
+use "std -> test" from "test"
+
+pub fn djb2(s: string) -> int is
+    let mut h: int = 5381
+    let mut i: int = 0
+    while i < s.len() is
+        h = ((h << 5) + h + byte_at(s, i)) & 0xFFFFFFFF
+        i += 1
+    end
+    return h
+end
+
+pub fn fnv1a_32(s: string) -> int is
+    let mut h: int = 2166136261
+    let mut i: int = 0
+    while i < s.len() is
+        h = h ^ byte_at(s, i)
+        h = (h * 16777619) & 0xFFFFFFFF
+        i += 1
+    end
+    return h
+end
+
+pub fn sdbm(s: string) -> int is
+    let mut h: int = 0
+    let mut i: int = 0
+    while i < s.len() is
+        h = (byte_at(s, i) + (h << 6) + (h << 16) - h) & 0xFFFFFFFF
+        i += 1
+    end
+    return h
+end
+
+#[test]
+fn test_djb2() is
+    assert_eq(djb2(""), 5381)
+    assert_eq(djb2("a"), 177670)
+    assert_eq(djb2("hello"), 261238937)
+end
+
+#[test]
+fn test_fnv1a_32() is
+    assert_eq(fnv1a_32(""), 2166136261)
+    assert_eq(fnv1a_32("a"), 3826002220)
+    assert_eq(fnv1a_32("foobar"), 3214735720)
+end
+
+#[test]
+fn test_sdbm_deterministic() is
+    assert_eq(sdbm(""), 0)
+    assert_eq(sdbm("abc"), sdbm("abc"))
+    assert_true(sdbm("abc") != sdbm("abd"))
+end

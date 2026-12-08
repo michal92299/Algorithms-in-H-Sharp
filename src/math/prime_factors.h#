@@ -1,0 +1,34 @@
+;; Prime factorisation by trial division. Returns factors in non-decreasing order.
+;; Time: O(sqrt n). Space: O(log n).
+using "2026"
+use "std -> test" from "test"
+
+pub fn prime_factors(n: int) -> [int] is
+    let mut out: [int] = []
+    let mut m: int = n
+    let mut d: int = 2
+    while d * d <= m is
+        while m % d == 0 is
+            out.push(d)
+            m = m / d
+        end
+        d += 1
+    end
+    if m > 1 is out.push(m) end
+    return out
+end
+
+#[test]
+fn test_prime_factors() is
+    let f: [int] = prime_factors(360)
+    assert_eq(f.len(), 6)
+    assert_eq(f[0], 2)
+    assert_eq(f[1], 2)
+    assert_eq(f[2], 2)
+    assert_eq(f[3], 3)
+    assert_eq(f[4], 3)
+    assert_eq(f[5], 5)
+    assert_eq(prime_factors(97).len(), 1)
+    assert_eq(prime_factors(1).len(), 0)
+    assert_eq(prime_factors(600851475143)[3], 6857)
+end

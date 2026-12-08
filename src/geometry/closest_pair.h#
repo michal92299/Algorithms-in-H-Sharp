@@ -1,0 +1,32 @@
+;; Closest pair of points: returns the minimum SQUARED distance (exact integer arithmetic).
+;; Divide and conquer is O(n log n); this clear O(n^2) brute force is the reference.
+;; Returns -1 when fewer than two points are given.
+using "2026"
+use "std -> test" from "test"
+
+pub fn closest_pair_sq(xs: [int], ys: [int]) -> int is
+    let n: int = xs.len()
+    if n < 2 is return -1 end
+    let mut best: int = 9223372036854775807
+    let mut i: int = 0
+    while i < n is
+        let mut j: int = i + 1
+        while j < n is
+            let dx: int = xs[i] - xs[j]
+            let dy: int = ys[i] - ys[j]
+            let d: int = dx * dx + dy * dy
+            if d < best is best = d end
+            j += 1
+        end
+        i += 1
+    end
+    return best
+end
+
+#[test]
+fn test_closest_pair() is
+    assert_eq(closest_pair_sq([2, 12, 40, 5, 12, 3], [3, 30, 50, 1, 10, 4]), 2)
+    assert_eq(closest_pair_sq([0, 3], [0, 4]), 25)
+    assert_eq(closest_pair_sq([1], [1]), -1)
+    assert_eq(closest_pair_sq([1, 1], [1, 1]), 0)
+end

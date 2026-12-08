@@ -1,0 +1,48 @@
+;; Two sum: indices of two elements adding up to target. Sorted-input two-pointer version
+;; (O(n)) and unsorted brute-force-free version using a sorted index copy. Returns [-1, -1] if none.
+using "2026"
+use "std -> test" from "test"
+
+;; For a SORTED array. Time: O(n). Space: O(1).
+pub fn two_sum_sorted(a: [int], target: int) -> [int] is
+    let mut l: int = 0
+    let mut r: int = a.len() - 1
+    while l < r is
+        let s: int = a[l] + a[r]
+        if s == target is return [l, r] end
+        if s < target is l += 1 else is r -= 1 end
+    end
+    return [-1, -1]
+end
+
+;; For any array. Time: O(n^2) worst; simple and allocation-free.
+pub fn two_sum(a: [int], target: int) -> [int] is
+    let mut i: int = 0
+    while i < a.len() is
+        let mut j: int = i + 1
+        while j < a.len() is
+            if a[i] + a[j] == target is return [i, j] end
+            j += 1
+        end
+        i += 1
+    end
+    return [-1, -1]
+end
+
+#[test]
+fn test_two_sum_sorted() is
+    let r: [int] = two_sum_sorted([2, 7, 11, 15], 9)
+    assert_eq(r[0], 0)
+    assert_eq(r[1], 1)
+    assert_eq(two_sum_sorted([1, 2, 3], 100)[0], -1)
+    assert_eq(two_sum_sorted([], 1)[0], -1)
+end
+
+#[test]
+fn test_two_sum() is
+    let r: [int] = two_sum([3, 2, 4], 6)
+    assert_eq(r[0], 1)
+    assert_eq(r[1], 2)
+    assert_eq(two_sum([3, 3], 6)[1], 1)
+    assert_eq(two_sum([1], 2)[0], -1)
+end

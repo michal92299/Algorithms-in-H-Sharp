@@ -1,0 +1,37 @@
+;; Saddleback search — finds a value in a matrix whose rows and columns are sorted ascending.
+;; Starts at the top-right corner and walks left/down. Returns [row, col] or [-1, -1].
+;; Time: O(rows + cols). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn saddleback_search(m: [[int]], target: int) -> [int] is
+    let rows: int = m.len()
+    if rows == 0 is return [-1, -1] end
+    let cols: int = m[0].len()
+    let mut r: int = 0
+    let mut c: int = cols - 1
+    while r < rows && c >= 0 is
+        let v: int = m[r][c]
+        if v == target is return [r, c] end
+        if v > target is
+            c -= 1
+        else is
+            r += 1
+        end
+    end
+    return [-1, -1]
+end
+
+#[test]
+fn test_saddleback_search() is
+    let m: [[int]] = [[1, 4, 7, 11], [2, 5, 8, 12], [3, 6, 9, 16], [10, 13, 14, 17]]
+    let p: [int] = saddleback_search(m, 9)
+    assert_eq(p[0], 2)
+    assert_eq(p[1], 2)
+    let q: [int] = saddleback_search(m, 10)
+    assert_eq(q[0], 3)
+    assert_eq(q[1], 0)
+    let n: [int] = saddleback_search(m, 15)
+    assert_eq(n[0], -1)
+    assert_eq(n[1], -1)
+end

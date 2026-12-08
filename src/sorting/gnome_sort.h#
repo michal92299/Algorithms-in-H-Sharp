@@ -1,0 +1,37 @@
+;; Gnome sort — steps back whenever a pair is out of order.
+;; Time: O(n^2) worst, O(n) best. Space: O(1). Stable, in place.
+using "2026"
+use "std -> test" from "test"
+
+pub fn gnome_sort(mut arr: [int]) is
+    let n: int = arr.len()
+    let mut pos: int = 0
+    while pos < n is
+        if pos == 0 || arr[pos] >= arr[pos - 1] is
+            pos += 1
+        else is
+            let t: int = arr[pos]
+            arr[pos] = arr[pos - 1]
+            arr[pos - 1] = t
+            pos -= 1
+        end
+    end
+end
+
+#[test]
+fn test_gnome_sort() is
+    let mut a: [int] = [34, 2, 10, -9, 2]
+    gnome_sort(a)
+    assert_eq(a[0], -9)
+    assert_eq(a[1], 2)
+    assert_eq(a[2], 2)
+    assert_eq(a[3], 10)
+    assert_eq(a[4], 34)
+end
+
+#[test]
+fn test_gnome_sort_edge() is
+    let mut e: [int] = []
+    gnome_sort(e)
+    assert_eq(e.len(), 0)
+end

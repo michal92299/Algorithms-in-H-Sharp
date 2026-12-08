@@ -1,0 +1,95 @@
+;; Depth-first search: recursive preorder, iterative preorder, and connected component count.
+;; Time: O(V + E). Space: O(V).
+using "2026"
+use "std -> test" from "test"
+
+fn visit(adj: [[int]], u: int, seen: [bool], mut order: [int]) is
+    seen[u] = true
+    order.push(u)
+    for v in adj[u] is
+        if !seen[v] is visit(adj, v, seen, order) end
+    end
+end
+
+fn fresh_seen(n: int) -> [bool] is
+    let mut s: [bool] = []
+    let mut i: int = 0
+    while i < n is
+        s.push(false)
+        i += 1
+    end
+    return s
+end
+
+pub fn dfs_order(adj: [[int]], src: int) -> [int] is
+    let seen: [bool] = fresh_seen(adj.len())
+    let mut order: [int] = []
+    visit(adj, src, seen, order)
+    return order
+end
+
+pub fn dfs_iterative(adj: [[int]], src: int) -> [int] is
+    let seen: [bool] = fresh_seen(adj.len())
+    let mut order: [int] = []
+    let mut stack: [int] = [src]
+    while stack.len() > 0 is
+        let u: int = stack[stack.len() - 1]
+        stack.pop()
+        if seen[u] is continue end
+        seen[u] = true
+        order.push(u)
+        let nb: [int] = adj[u]
+        let mut j: int = nb.len() - 1
+        while j >= 0 is
+            if !seen[nb[j]] is stack.push(nb[j]) end
+            j -= 1
+        end
+    end
+    return order
+end
+
+pub fn count_components(adj: [[int]]) -> int is
+    let seen: [bool] = fresh_seen(adj.len())
+    let mut count: int = 0
+    let mut u: int = 0
+    while u < adj.len() is
+        if !seen[u] is
+            let mut tmp: [int] = []
+            visit(adj, u, seen, tmp)
+            count += 1
+        end
+        u += 1
+    end
+    return count
+end
+
+#[test]
+fn test_dfs_order() is
+    let adj: [[int]] = [[1, 2], [3], [3], []]
+    let r: [int] = dfs_order(adj, 0)
+    assert_eq(r.len(), 4)
+    assert_eq(r[0], 0)
+    assert_eq(r[1], 1)
+    assert_eq(r[2], 3)
+    assert_eq(r[3], 2)
+end
+
+#[test]
+fn test_dfs_iterative_matches_recursive() is
+    let adj: [[int]] = [[1, 2], [3], [3], []]
+    let a: [int] = dfs_order(adj, 0)
+    let b: [int] = dfs_iterative(adj, 0)
+    assert_eq(a.len(), b.len())
+    let mut i: int = 0
+    while i < a.len() is
+        assert_eq(a[i], b[i])
+        i += 1
+    end
+end
+
+#[test]
+fn test_count_components() is
+    assert_eq(count_components([[1], [0], [3], [2], []]), 3)
+    assert_eq(count_components([]), 0)
+    assert_eq(count_components([[1], [0, 2], [1]]), 1)
+end

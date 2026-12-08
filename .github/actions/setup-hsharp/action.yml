@@ -1,0 +1,57 @@
+name: "Set up H# + bit"
+description: >
+  Installs the H# compiler (`h#` / `hsharp`), the `bit` package manager and the H# standard
+  library (/usr/lib/HackerOS/H#/std). g++ and curl must already be present.
+
+inputs:
+  hsharp_url:
+    description: "URL of the hsharp binary (empty = latest H-Sharp release)"
+    required: false
+    default: ""
+  bit_url:
+    description: "URL of the bit binary (empty = latest bit release)"
+    required: false
+    default: ""
+  hsharp_ref:
+    description: "Git ref of H-Sharp used for the standard library (std/)"
+    required: false
+    default: "main"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Download hsharp, bit and std
+      shell: bash
+      env:
+        HSHARP_URL: ${{ inputs.hsharp_url }}
+        BIT_URL: ${{ inputs.bit_url }}
+        HSHARP_REF: ${{ inputs.hsharp_ref }}
+      run: |
+        set -euo pipefail
+        SUDO=""; if [ "$(id -u)" -ne 0 ]; then SUDO="sudo"; fi
+        : "${HSHARP_URL:=https://github.com/HackerOS-Linux-System/H-Sharp/releases/latest/download/hsharp}"
+        : "${BIT_URL:=https://github.com/HackerOS-Linux-System/bit/releases/latest/download/bit}"
+        command -v g++ >/dev/null || { echo "::error::g++ is required (H# generates C++)"; exit 1; }
+
+        fetch_elf() {  # $1=url $2=path
+          curl -fsSL --retry 3 -o "$2" "$1"
+          if [ "$(head -c 4 "$2" | od -An -c | tr -d ' ')" != '177ELF' ]; then
+            echo "::error::$1 did not return an ELF binary"; exit 1
+          fi
+        }
+
+        fetch_elf "$HSHARP_URL" /tmp/hsharp
+        fetch_elf "$BIT_URL" /tmp/bit
+        $SUDO install -m 0755 /tmp/hsharp /usr/local/bin/hsharp
+        $SUDO ln -sf /usr/local/bin/hsharp "/usr/local/bin/h#"
+        $SUDO install -m 0755 /tmp/bit /usr/local/bin/bit
+
+        # the compiler looks up modules in /usr/lib/HackerOS/H#/std/<module>.h#
+        git clone --depth 1 --branch "$HSHARP_REF" https://github.com/HackerOS-Linux-System/H-Sharp /tmp/H-Sharp
+        $SUDO rm -rf "/usr/lib/HackerOS/H#/std"
+        $SUDO mkdir -p "/usr/lib/HackerOS/H#/std"
+        $SUDO cp -a /tmp/H-Sharp/std/. "/usr/lib/HackerOS/H#/std/"
+        test -f "/usr/lib/HackerOS/H#/std/test.h#"
+
+        "h#" --version
+        bit --version || true

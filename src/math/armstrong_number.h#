@@ -1,0 +1,44 @@
+;; Armstrong (narcissistic) numbers: sum of digits^k equals the number, k = digit count.
+;; Time: O(d log d). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+fn pow_int(b: int, e: int) -> int is
+    let mut r: int = 1
+    let mut i: int = 0
+    while i < e is
+        r *= b
+        i += 1
+    end
+    return r
+end
+
+pub fn is_armstrong(n: int) -> bool is
+    if n < 0 is return false end
+    let mut digits: int = 0
+    let mut t: int = n
+    while t > 0 is
+        digits += 1
+        t = t / 10
+    end
+    if n == 0 is return true end
+    let mut sum: int = 0
+    t = n
+    while t > 0 is
+        sum += pow_int(t % 10, digits)
+        t = t / 10
+    end
+    return sum == n
+end
+
+#[test]
+fn test_armstrong() is
+    assert_true(is_armstrong(0))
+    assert_true(is_armstrong(5))
+    assert_true(is_armstrong(153))
+    assert_true(is_armstrong(370))
+    assert_true(is_armstrong(9474))
+    assert_true(is_armstrong(548834))
+    assert_true(!is_armstrong(154))
+    assert_true(!is_armstrong(-153))
+end

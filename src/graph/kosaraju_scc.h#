@@ -1,0 +1,86 @@
+;; Kosaraju's algorithm: strongly connected components of a directed graph.
+;; Returns comp[v] = component id (ids are numbered in discovery order). Time: O(V + E).
+using "2026"
+use "std -> test" from "test"
+
+fn dfs1(adj: [[int]], u: int, seen: [bool], mut order: [int]) is
+    seen[u] = true
+    for v in adj[u] is
+        if !seen[v] is dfs1(adj, v, seen, order) end
+    end
+    order.push(u)
+end
+
+fn dfs2(radj: [[int]], u: int, comp: [int], id: int) is
+    comp[u] = id
+    for v in radj[u] is
+        if comp[v] == -1 is dfs2(radj, v, comp, id) end
+    end
+end
+
+pub fn scc(adj: [[int]]) -> [int] is
+    let n: int = adj.len()
+    let mut radj: [[int]] = []
+    let mut seen: [bool] = []
+    let mut comp: [int] = []
+    let mut i: int = 0
+    while i < n is
+        let mut r: [int] = []
+        radj.push(r)
+        seen.push(false)
+        comp.push(-1)
+        i += 1
+    end
+    i = 0
+    while i < n is
+        for v in adj[i] is
+            let mut row: [int] = radj[v]
+            row.push(i)
+        end
+        i += 1
+    end
+    let mut order: [int] = []
+    i = 0
+    while i < n is
+        if !seen[i] is dfs1(adj, i, seen, order) end
+        i += 1
+    end
+    let mut id: int = 0
+    let mut k: int = order.len() - 1
+    while k >= 0 is
+        if comp[order[k]] == -1 is
+            dfs2(radj, order[k], comp, id)
+            id += 1
+        end
+        k -= 1
+    end
+    return comp
+end
+
+pub fn scc_count(adj: [[int]]) -> int is
+    let c: [int] = scc(adj)
+    let mut mx: int = -1
+    for x in c is
+        if x > mx is mx = x end
+    end
+    return mx + 1
+end
+
+#[test]
+fn test_scc() is
+    let adj: [[int]] = [[1], [2], [0, 3], [4], [5], [3], []]
+    let c: [int] = scc(adj)
+    assert_eq(c[0], c[1])
+    assert_eq(c[1], c[2])
+    assert_eq(c[3], c[4])
+    assert_eq(c[4], c[5])
+    assert_true(c[0] != c[3])
+    assert_true(c[6] != c[3])
+    assert_eq(scc_count(adj), 3)
+end
+
+#[test]
+fn test_scc_dag_and_empty() is
+    assert_eq(scc_count([[1], [2], []]), 3)
+    assert_eq(scc_count([]), 0)
+end

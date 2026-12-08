@@ -1,0 +1,83 @@
+;; k-means clustering on 1-D integer data (Lloyd's algorithm) with deterministic initial
+;; centroids (first k distinct sorted quantiles). Returns the final centroids as f64.
+;; Time: O(iterations * n * k).
+using "2026"
+use "std -> test" from "test"
+
+pub fn k_means_1d(data: [int], k: int, iterations: int) -> [f64] is
+    let n: int = data.len()
+    let mut sorted: [int] = []
+    for v in data is sorted.push(v) end
+    let mut i: int = 1
+    while i < n is
+        let key: int = sorted[i]
+        let mut j: int = i - 1
+        while j >= 0 && sorted[j] > key is
+            sorted[j + 1] = sorted[j]
+            j -= 1
+        end
+        sorted[j + 1] = key
+        i += 1
+    end
+    let mut centroids: [f64] = []
+    let mut c: int = 0
+    while c < k is
+        let idx: int = (2 * c + 1) * n / (2 * k)
+        centroids.push(sorted[idx] as f64)
+        c += 1
+    end
+    let mut it: int = 0
+    while it < iterations is
+        let mut sums: [f64] = []
+        let mut counts: [int] = []
+        c = 0
+        while c < k is
+            sums.push(0.0)
+            counts.push(0)
+            c += 1
+        end
+        for v in data is
+            let x: f64 = v as f64
+            let mut best: int = 0
+            let mut best_d: f64 = 1.0e300
+            c = 0
+            while c < k is
+                let d: f64 = (x - centroids[c]) * (x - centroids[c])
+                if d < best_d is
+                    best_d = d
+                    best = c
+                end
+                c += 1
+            end
+            sums[best] = sums[best] + x
+            counts[best] = counts[best] + 1
+        end
+        c = 0
+        while c < k is
+            if counts[c] > 0 is centroids[c] = sums[c] / (counts[c] as f64) end
+            c += 1
+        end
+        it += 1
+    end
+    return centroids
+end
+
+fn near(a: f64, b: f64) -> bool is
+    let d: f64 = a - b
+    if d < 0.0 is return (0.0 - d) < 0.000001 end
+    return d < 0.000001
+end
+
+#[test]
+fn test_k_means_two_clusters() is
+    let c: [f64] = k_means_1d([1, 2, 3, 10, 11, 12], 2, 20)
+    assert_eq(c.len(), 2)
+    assert_true(near(c[0], 2.0))
+    assert_true(near(c[1], 11.0))
+end
+
+#[test]
+fn test_k_means_single_cluster() is
+    let c: [f64] = k_means_1d([4, 6, 8], 1, 10)
+    assert_true(near(c[0], 6.0))
+end

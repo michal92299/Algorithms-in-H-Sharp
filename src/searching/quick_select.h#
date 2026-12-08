@@ -1,0 +1,60 @@
+;; Quickselect — finds the k-th smallest element (0-based) without fully sorting.
+;; Time: O(n) average, O(n^2) worst. Space: O(1) besides the working copy.
+using "2026"
+use "std -> test" from "test"
+
+fn copy_arr(a: [int]) -> [int] is
+    let mut r: [int] = []
+    let mut i: int = 0
+    while i < a.len() is
+        r.push(a[i])
+        i += 1
+    end
+    return r
+end
+
+pub fn quick_select(input: [int], k: int) -> int is
+    let a: [int] = copy_arr(input)
+    let mut lo: int = 0
+    let mut hi: int = a.len() - 1
+    while lo < hi is
+        let pivot: int = a[lo + (hi - lo) / 2]
+        let mut i: int = lo
+        let mut j: int = hi
+        while i <= j is
+            while a[i] < pivot is i += 1 end
+            while a[j] > pivot is j -= 1 end
+            if i <= j is
+                let t: int = a[i]
+                a[i] = a[j]
+                a[j] = t
+                i += 1
+                j -= 1
+            end
+        end
+        if k <= j is
+            hi = j
+        elsif k >= i is
+            lo = i
+        else is
+            return a[k]
+        end
+    end
+    return a[k]
+end
+
+#[test]
+fn test_quick_select() is
+    let a: [int] = [7, 10, 4, 3, 20, 15]
+    assert_eq(quick_select(a, 0), 3)
+    assert_eq(quick_select(a, 2), 7)
+    assert_eq(quick_select(a, 5), 20)
+    assert_eq(a[0], 7)
+end
+
+#[test]
+fn test_quick_select_duplicates() is
+    let a: [int] = [5, 5, 5, 1, 1]
+    assert_eq(quick_select(a, 1), 1)
+    assert_eq(quick_select(a, 2), 5)
+end

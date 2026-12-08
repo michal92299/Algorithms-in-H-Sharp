@@ -1,0 +1,47 @@
+;; Exponentiation by squaring, plain and modular.
+;; Time: O(log exp). Space: O(1). Modular variant keeps intermediates below modulus^2.
+using "2026"
+use "std -> test" from "test"
+
+pub fn power(base: int, exp: int) -> int is
+    let mut result: int = 1
+    let mut b: int = base
+    let mut e: int = exp
+    while e > 0 is
+        if e % 2 == 1 is result *= b end
+        b *= b
+        e = e / 2
+    end
+    return result
+end
+
+pub fn mod_pow(base: int, exp: int, modulus: int) -> int is
+    if modulus == 1 is return 0 end
+    let mut result: int = 1
+    let mut b: int = ((base % modulus) + modulus) % modulus
+    let mut e: int = exp
+    while e > 0 is
+        if e % 2 == 1 is result = result * b % modulus end
+        b = b * b % modulus
+        e = e / 2
+    end
+    return result
+end
+
+#[test]
+fn test_power() is
+    assert_eq(power(2, 10), 1024)
+    assert_eq(power(3, 0), 1)
+    assert_eq(power(7, 2), 49)
+    assert_eq(power(-2, 3), -8)
+    assert_eq(power(10, 18), 1000000000000000000)
+end
+
+#[test]
+fn test_mod_pow() is
+    assert_eq(mod_pow(2, 10, 1000), 24)
+    assert_eq(mod_pow(3, 200, 13), 9)
+    assert_eq(mod_pow(5, 0, 7), 1)
+    assert_eq(mod_pow(7, 5, 1), 0)
+    assert_eq(mod_pow(2, 1000000, 1000000007), 235042059)
+end

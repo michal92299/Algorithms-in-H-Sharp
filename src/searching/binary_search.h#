@@ -1,0 +1,49 @@
+;; Binary search on a sorted array — iterative and recursive variants.
+;; Time: O(log n). Space: O(1) iterative, O(log n) recursive. Returns index or -1.
+using "2026"
+use "std -> test" from "test"
+
+pub fn binary_search(arr: [int], target: int) -> int is
+    let mut lo: int = 0
+    let mut hi: int = arr.len() - 1
+    while lo <= hi is
+        let mid: int = lo + (hi - lo) / 2
+        if arr[mid] == target is return mid end
+        if arr[mid] < target is
+            lo = mid + 1
+        else is
+            hi = mid - 1
+        end
+    end
+    return -1
+end
+
+fn rec(arr: [int], target: int, lo: int, hi: int) -> int is
+    if lo > hi is return -1 end
+    let mid: int = lo + (hi - lo) / 2
+    if arr[mid] == target is return mid end
+    if arr[mid] < target is return rec(arr, target, mid + 1, hi) end
+    return rec(arr, target, lo, mid - 1)
+end
+
+pub fn binary_search_recursive(arr: [int], target: int) -> int is
+    return rec(arr, target, 0, arr.len() - 1)
+end
+
+#[test]
+fn test_binary_search() is
+    let a: [int] = [1, 3, 5, 7, 9, 11, 13]
+    assert_eq(binary_search(a, 1), 0)
+    assert_eq(binary_search(a, 7), 3)
+    assert_eq(binary_search(a, 13), 6)
+    assert_eq(binary_search(a, 4), -1)
+    assert_eq(binary_search([], 4), -1)
+end
+
+#[test]
+fn test_binary_search_recursive() is
+    let a: [int] = [2, 4, 6, 8, 10]
+    assert_eq(binary_search_recursive(a, 10), 4)
+    assert_eq(binary_search_recursive(a, 2), 0)
+    assert_eq(binary_search_recursive(a, 5), -1)
+end

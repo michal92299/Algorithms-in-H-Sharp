@@ -1,0 +1,66 @@
+;; Breadth-first search on an adjacency list: visit order, and shortest hop distances from a source.
+;; Time: O(V + E). Space: O(V). Unreachable vertices have distance -1.
+using "2026"
+use "std -> test" from "test"
+
+pub fn bfs_distances(adj: [[int]], src: int) -> [int] is
+    let n: int = adj.len()
+    let mut dist: [int] = []
+    let mut i: int = 0
+    while i < n is
+        dist.push(-1)
+        i += 1
+    end
+    let mut queue: [int] = [src]
+    dist[src] = 0
+    let mut head: int = 0
+    while head < queue.len() is
+        let u: int = queue[head]
+        head += 1
+        for v in adj[u] is
+            if dist[v] == -1 is
+                dist[v] = dist[u] + 1
+                queue.push(v)
+            end
+        end
+    end
+    return dist
+end
+
+pub fn bfs_order(adj: [[int]], src: int) -> [int] is
+    let n: int = adj.len()
+    let mut seen: [bool] = []
+    let mut i: int = 0
+    while i < n is
+        seen.push(false)
+        i += 1
+    end
+    let mut queue: [int] = [src]
+    seen[src] = true
+    let mut head: int = 0
+    while head < queue.len() is
+        let u: int = queue[head]
+        head += 1
+        for v in adj[u] is
+            if !seen[v] is
+                seen[v] = true
+                queue.push(v)
+            end
+        end
+    end
+    return queue
+end
+
+#[test]
+fn test_bfs() is
+    let adj: [[int]] = [[1, 2], [0, 3], [0, 3], [1, 2, 4], [3], []]
+    let d: [int] = bfs_distances(adj, 0)
+    assert_eq(d[0], 0)
+    assert_eq(d[3], 2)
+    assert_eq(d[4], 3)
+    assert_eq(d[5], -1)
+    let o: [int] = bfs_order(adj, 0)
+    assert_eq(o.len(), 5)
+    assert_eq(o[0], 0)
+    assert_eq(o[4], 4)
+end

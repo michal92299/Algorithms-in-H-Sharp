@@ -1,0 +1,64 @@
+;; Z-function: z[i] = length of the longest common prefix of s and s[i..]. Also finds
+;; pattern occurrences via z-function of pattern + '\x01' + text.
+;; Time: O(n). Space: O(n).
+using "2026"
+use "std -> test" from "test"
+
+pub fn z_function(s: string) -> [int] is
+    let n: int = s.len()
+    let mut z: [int] = []
+    let mut i: int = 0
+    while i < n is
+        z.push(0)
+        i += 1
+    end
+    let mut l: int = 0
+    let mut r: int = 0
+    i = 1
+    while i < n is
+        if i < r is
+            z[i] = if r - i < z[i - l] then r - i else z[i - l]
+        end
+        while i + z[i] < n && byte_at(s, z[i]) == byte_at(s, i + z[i]) is z[i] = z[i] + 1 end
+        if i + z[i] > r is
+            l = i
+            r = i + z[i]
+        end
+        i += 1
+    end
+    if n > 0 is z[0] = n end
+    return z
+end
+
+pub fn z_search(text: string, pattern: string) -> [int] is
+    let mut found: [int] = []
+    let m: int = pattern.len()
+    if m == 0 || m > text.len() is return found end
+    let z: [int] = z_function(pattern + str_from_byte(1) + text)
+    let mut i: int = m + 1
+    while i < z.len() is
+        if z[i] == m is found.push(i - m - 1) end
+        i += 1
+    end
+    return found
+end
+
+#[test]
+fn test_z_function() is
+    let z: [int] = z_function("aabxaab")
+    assert_eq(z[0], 7)
+    assert_eq(z[1], 1)
+    assert_eq(z[2], 0)
+    assert_eq(z[4], 3)
+    assert_eq(z[5], 1)
+    assert_eq(z_function("").len(), 0)
+end
+
+#[test]
+fn test_z_search() is
+    let r: [int] = z_search("abracadabra", "abra")
+    assert_eq(r.len(), 2)
+    assert_eq(r[0], 0)
+    assert_eq(r[1], 7)
+    assert_eq(z_search("abc", "x").len(), 0)
+end

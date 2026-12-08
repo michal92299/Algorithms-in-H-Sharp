@@ -1,0 +1,52 @@
+;; Pancake sort — sorts using only prefix reversals ("flips").
+;; Time: O(n^2). Space: O(1). Not stable, in place; at most 2n - 3 flips.
+using "2026"
+use "std -> test" from "test"
+
+fn flip(arr: [int], k: int) is
+    let mut i: int = 0
+    let mut j: int = k
+    while i < j is
+        let t: int = arr[i]
+        arr[i] = arr[j]
+        arr[j] = t
+        i += 1
+        j -= 1
+    end
+end
+
+pub fn pancake_sort(mut arr: [int]) is
+    let mut size: int = arr.len()
+    while size > 1 is
+        let mut mi: int = 0
+        let mut i: int = 1
+        while i < size is
+            if arr[i] > arr[mi] is mi = i end
+            i += 1
+        end
+        if mi != size - 1 is
+            if mi != 0 is flip(arr, mi) end
+            flip(arr, size - 1)
+        end
+        size -= 1
+    end
+end
+
+#[test]
+fn test_pancake_sort() is
+    let mut a: [int] = [3, 6, 1, 9, 2, 5]
+    pancake_sort(a)
+    assert_eq(a[0], 1)
+    assert_eq(a[1], 2)
+    assert_eq(a[2], 3)
+    assert_eq(a[3], 5)
+    assert_eq(a[4], 6)
+    assert_eq(a[5], 9)
+end
+
+#[test]
+fn test_pancake_sort_edge() is
+    let mut e: [int] = []
+    pancake_sort(e)
+    assert_eq(e.len(), 0)
+end

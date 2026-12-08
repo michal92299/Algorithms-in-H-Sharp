@@ -1,0 +1,91 @@
+;; Text statistics: vowel/consonant counts, word count, and capitalisation helpers.
+;; Time: O(n). Space: O(n) for the transformed strings. ASCII only.
+using "2026"
+use "std -> test" from "test"
+
+fn is_vowel(c: int) -> bool is
+    let l: int = if c >= 65 && c <= 90 then c + 32 else c
+    return l == 97 || l == 101 || l == 105 || l == 111 || l == 117
+end
+
+fn is_letter(c: int) -> bool is
+    return (c >= 65 && c <= 90) || (c >= 97 && c <= 122)
+end
+
+pub fn count_vowels(s: string) -> int is
+    let mut n: int = 0
+    let mut i: int = 0
+    while i < s.len() is
+        if is_vowel(byte_at(s, i)) is n += 1 end
+        i += 1
+    end
+    return n
+end
+
+pub fn count_consonants(s: string) -> int is
+    let mut n: int = 0
+    let mut i: int = 0
+    while i < s.len() is
+        let c: int = byte_at(s, i)
+        if is_letter(c) && !is_vowel(c) is n += 1 end
+        i += 1
+    end
+    return n
+end
+
+pub fn count_words(s: string) -> int is
+    let mut n: int = 0
+    let mut in_word: bool = false
+    let mut i: int = 0
+    while i < s.len() is
+        let c: int = byte_at(s, i)
+        if c == 32 || c == 9 || c == 10 || c == 13 is
+            in_word = false
+        elsif !in_word is
+            in_word = true
+            n += 1
+        end
+        i += 1
+    end
+    return n
+end
+
+;; Upper-cases the first letter of every word, lower-cases the rest ("hELLO wORLD" -> "Hello World").
+pub fn title_case(s: string) -> string is
+    let mut out: string = ""
+    let mut start: bool = true
+    let mut i: int = 0
+    while i < s.len() is
+        let c: int = byte_at(s, i)
+        if is_letter(c) is
+            if start is
+                out = out + str_from_byte(if c >= 97 then c - 32 else c)
+            else is
+                out = out + str_from_byte(if c <= 90 then c + 32 else c)
+            end
+            start = false
+        else is
+            out = out + str_from_byte(c)
+            start = c == 32 || c == 9 || c == 10
+        end
+        i += 1
+    end
+    return out
+end
+
+#[test]
+fn test_counts() is
+    assert_eq(count_vowels("Hello World"), 3)
+    assert_eq(count_consonants("Hello World"), 7)
+    assert_eq(count_vowels(""), 0)
+    assert_eq(count_words("  the quick  brown fox "), 4)
+    assert_eq(count_words(""), 0)
+    assert_eq(count_words("one"), 1)
+end
+
+#[test]
+fn test_title_case() is
+    assert_true(title_case("hELLO wORLD") == "Hello World")
+    assert_true(title_case("h# is fun") == "H# Is Fun")
+    assert_true(title_case("") == "")
+end

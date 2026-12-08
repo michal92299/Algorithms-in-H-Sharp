@@ -1,0 +1,41 @@
+;; Jump search on a sorted array — jumps ahead by sqrt(n), then scans linearly.
+;; Time: O(sqrt n). Space: O(1). Returns index or -1.
+using "2026"
+use "std -> test" from "test"
+
+fn isqrt(n: int) -> int is
+    let mut r: int = 0
+    while (r + 1) * (r + 1) <= n is r += 1 end
+    return r
+end
+
+pub fn jump_search(arr: [int], target: int) -> int is
+    let n: int = arr.len()
+    if n == 0 is return -1 end
+    let step: int = isqrt(n)
+    let mut prev: int = 0
+    let mut cur: int = step
+    while cur < n && arr[cur - 1] < target is
+        prev = cur
+        cur += step
+    end
+    let mut end_: int = cur
+    if end_ > n is end_ = n end
+    let mut i: int = prev
+    while i < end_ is
+        if arr[i] == target is return i end
+        if arr[i] > target is return -1 end
+        i += 1
+    end
+    return -1
+end
+
+#[test]
+fn test_jump_search() is
+    let a: [int] = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610]
+    assert_eq(jump_search(a, 55), 10)
+    assert_eq(jump_search(a, 0), 0)
+    assert_eq(jump_search(a, 610), 15)
+    assert_eq(jump_search(a, 4), -1)
+    assert_eq(jump_search([], 4), -1)
+end

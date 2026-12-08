@@ -1,0 +1,31 @@
+;; Exponential search — doubles an upper bound, then binary searches the range.
+;; Time: O(log i) where i is the answer index. Space: O(1). Returns index or -1.
+using "2026"
+use "std -> test" from "test"
+
+pub fn exponential_search(arr: [int], target: int) -> int is
+    let n: int = arr.len()
+    if n == 0 is return -1 end
+    if arr[0] == target is return 0 end
+    let mut bound: int = 1
+    while bound < n && arr[bound] <= target is bound *= 2 end
+    let mut lo: int = bound / 2
+    let mut hi: int = bound
+    if hi > n - 1 is hi = n - 1 end
+    while lo <= hi is
+        let mid: int = lo + (hi - lo) / 2
+        if arr[mid] == target is return mid end
+        if arr[mid] < target is lo = mid + 1 else is hi = mid - 1 end
+    end
+    return -1
+end
+
+#[test]
+fn test_exponential_search() is
+    let a: [int] = [2, 3, 4, 10, 40, 55, 70, 90]
+    assert_eq(exponential_search(a, 10), 3)
+    assert_eq(exponential_search(a, 2), 0)
+    assert_eq(exponential_search(a, 90), 7)
+    assert_eq(exponential_search(a, 11), -1)
+    assert_eq(exponential_search([], 1), -1)
+end

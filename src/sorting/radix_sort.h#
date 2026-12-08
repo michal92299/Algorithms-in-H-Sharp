@@ -1,0 +1,80 @@
+;; Radix sort (LSD, base 10) for non-negative integers.
+;; Time: O(d * (n + b)) with d digits and base b = 10. Space: O(n + b). Stable.
+using "2026"
+use "std -> test" from "test"
+
+fn counting_pass(arr: [int], exp: int) is
+    let n: int = arr.len()
+    let mut out: [int] = []
+    let mut count: [int] = []
+    let mut i: int = 0
+    while i < n is
+        out.push(0)
+        i += 1
+    end
+    i = 0
+    while i < 10 is
+        count.push(0)
+        i += 1
+    end
+    i = 0
+    while i < n is
+        let d: int = (arr[i] / exp) % 10
+        count[d] = count[d] + 1
+        i += 1
+    end
+    i = 1
+    while i < 10 is
+        count[i] = count[i] + count[i - 1]
+        i += 1
+    end
+    i = n - 1
+    while i >= 0 is
+        let d: int = (arr[i] / exp) % 10
+        count[d] = count[d] - 1
+        out[count[d]] = arr[i]
+        i -= 1
+    end
+    i = 0
+    while i < n is
+        arr[i] = out[i]
+        i += 1
+    end
+end
+
+pub fn radix_sort(mut arr: [int]) is
+    if arr.len() < 2 is return end
+    let mut mx: int = arr[0]
+    let mut i: int = 1
+    while i < arr.len() is
+        if arr[i] > mx is mx = arr[i] end
+        i += 1
+    end
+    let mut exp: int = 1
+    while mx / exp > 0 is
+        counting_pass(arr, exp)
+        exp *= 10
+    end
+end
+
+#[test]
+fn test_radix_sort() is
+    let mut a: [int] = [170, 45, 75, 90, 802, 24, 2, 66]
+    radix_sort(a)
+    assert_eq(a[0], 2)
+    assert_eq(a[1], 24)
+    assert_eq(a[2], 45)
+    assert_eq(a[3], 66)
+    assert_eq(a[4], 75)
+    assert_eq(a[5], 90)
+    assert_eq(a[6], 170)
+    assert_eq(a[7], 802)
+end
+
+#[test]
+fn test_radix_sort_zeros() is
+    let mut a: [int] = [0, 0, 5, 0]
+    radix_sort(a)
+    assert_eq(a[0], 0)
+    assert_eq(a[3], 5)
+end

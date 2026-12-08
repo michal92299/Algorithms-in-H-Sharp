@@ -1,0 +1,96 @@
+;; Bloom filter: probabilistic set membership. No false negatives; false positives possible.
+;; Uses k hash functions derived from djb2/fnv1a by double hashing: h_i = h1 + i * h2.
+using "2026"
+use "std -> test" from "test"
+
+pub struct Bloom is
+    pub bits: [bool]
+    pub m: int
+    pub k: int
+end
+
+pub fn new_bloom(m: int, k: int) -> Bloom is
+    let mut b: [bool] = []
+    let mut i: int = 0
+    while i < m is
+        b.push(false)
+        i += 1
+    end
+    return Bloom { bits: b, m: m, k: k }
+end
+
+fn h1(s: string) -> int is
+    let mut h: int = 5381
+    let mut i: int = 0
+    while i < s.len() is
+        h = ((h << 5) + h + byte_at(s, i)) & 0xFFFFFFFF
+        i += 1
+    end
+    return h
+end
+
+fn h2(s: string) -> int is
+    let mut h: int = 2166136261
+    let mut i: int = 0
+    while i < s.len() is
+        h = h ^ byte_at(s, i)
+        h = (h * 16777619) & 0xFFFFFFFF
+        i += 1
+    end
+    return h | 1
+end
+
+impl Bloom is
+    pub fn insert(mut self, item: string) is
+        let a: int = h1(item)
+        let b: int = h2(item)
+        let mut i: int = 0
+        while i < self.k is
+            self.bits[(a + i * b) % self.m] = true
+            i += 1
+        end
+    end
+
+    pub fn might_contain(self, item: string) -> bool is
+        let a: int = h1(item)
+        let b: int = h2(item)
+        let mut i: int = 0
+        while i < self.k is
+            if !self.bits[(a + i * b) % self.m] is return false end
+            i += 1
+        end
+        return true
+    end
+end
+
+#[test]
+fn test_bloom_no_false_negatives() is
+    let mut f: Bloom = new_bloom(1024, 3)
+    let mut i: int = 0
+    while i < 50 is
+        f.insert("item-" + to_string(i))
+        i += 1
+    end
+    i = 0
+    while i < 50 is
+        assert_true(f.might_contain("item-" + to_string(i)))
+        i += 1
+    end
+end
+
+#[test]
+fn test_bloom_mostly_rejects_absent() is
+    let mut f: Bloom = new_bloom(4096, 3)
+    let mut i: int = 0
+    while i < 20 is
+        f.insert("present-" + to_string(i))
+        i += 1
+    end
+    let mut false_positives: int = 0
+    i = 0
+    while i < 200 is
+        if f.might_contain("absent-" + to_string(i)) is false_positives += 1 end
+        i += 1
+    end
+    assert_true(false_positives < 20)
+end

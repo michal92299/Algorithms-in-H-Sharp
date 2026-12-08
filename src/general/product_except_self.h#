@@ -1,0 +1,43 @@
+;; Product of array except self without division, using prefix and suffix products.
+;; Time: O(n). Space: O(1) extra (the output array excluded).
+using "2026"
+use "std -> test" from "test"
+
+pub fn product_except_self(a: [int]) -> [int] is
+    let n: int = a.len()
+    let mut out: [int] = []
+    let mut i: int = 0
+    while i < n is
+        out.push(1)
+        i += 1
+    end
+    let mut prefix: int = 1
+    i = 0
+    while i < n is
+        out[i] = prefix
+        prefix *= a[i]
+        i += 1
+    end
+    let mut suffix: int = 1
+    i = n - 1
+    while i >= 0 is
+        out[i] = out[i] * suffix
+        suffix *= a[i]
+        i -= 1
+    end
+    return out
+end
+
+#[test]
+fn test_product_except_self() is
+    let r: [int] = product_except_self([1, 2, 3, 4])
+    assert_eq(r[0], 24)
+    assert_eq(r[1], 12)
+    assert_eq(r[2], 8)
+    assert_eq(r[3], 6)
+    let z: [int] = product_except_self([-1, 1, 0, -3, 3])
+    assert_eq(z[0], 0)
+    assert_eq(z[2], 9)
+    assert_eq(product_except_self([]).len(), 0)
+    assert_eq(product_except_self([5])[0], 1)
+end

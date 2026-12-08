@@ -1,0 +1,128 @@
+;; Spiral traversal of a matrix (clockwise from the top-left), and generation of an n x n spiral.
+;; Time: O(rows * cols). Space: O(rows * cols).
+using "2026"
+use "std -> test" from "test"
+
+pub fn spiral_order(m: [[int]]) -> [int] is
+    let mut out: [int] = []
+    if m.len() == 0 is return out end
+    let mut top: int = 0
+    let mut bottom: int = m.len() - 1
+    let mut left: int = 0
+    let mut right: int = m[0].len() - 1
+    while top <= bottom && left <= right is
+        let mut c: int = left
+        while c <= right is
+            out.push(m[top][c])
+            c += 1
+        end
+        top += 1
+        let mut r: int = top
+        while r <= bottom is
+            out.push(m[r][right])
+            r += 1
+        end
+        right -= 1
+        if top <= bottom is
+            c = right
+            while c >= left is
+                out.push(m[bottom][c])
+                c -= 1
+            end
+            bottom -= 1
+        end
+        if left <= right is
+            r = bottom
+            while r >= top is
+                out.push(m[r][left])
+                r -= 1
+            end
+            left += 1
+        end
+    end
+    return out
+end
+
+pub fn generate_spiral(n: int) -> [[int]] is
+    let mut g: [[int]] = []
+    let mut i: int = 0
+    while i < n is
+        let mut row: [int] = []
+        let mut j: int = 0
+        while j < n is
+            row.push(0)
+            j += 1
+        end
+        g.push(row)
+        i += 1
+    end
+    let mut top: int = 0
+    let mut bottom: int = n - 1
+    let mut left: int = 0
+    let mut right: int = n - 1
+    let mut v: int = 1
+    while top <= bottom && left <= right is
+        let mut c: int = left
+        while c <= right is
+            g[top][c] = v
+            v += 1
+            c += 1
+        end
+        top += 1
+        let mut r: int = top
+        while r <= bottom is
+            g[r][right] = v
+            v += 1
+            r += 1
+        end
+        right -= 1
+        if top <= bottom is
+            c = right
+            while c >= left is
+                g[bottom][c] = v
+                v += 1
+                c -= 1
+            end
+            bottom -= 1
+        end
+        if left <= right is
+            r = bottom
+            while r >= top is
+                g[r][left] = v
+                v += 1
+                r -= 1
+            end
+            left += 1
+        end
+    end
+    return g
+end
+
+#[test]
+fn test_spiral_order() is
+    let r: [int] = spiral_order([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+    let expect: [int] = [1, 2, 3, 6, 9, 8, 7, 4, 5]
+    assert_eq(r.len(), 9)
+    let mut i: int = 0
+    while i < 9 is
+        assert_eq(r[i], expect[i])
+        i += 1
+    end
+    let w: [int] = spiral_order([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]])
+    assert_eq(w.len(), 12)
+    assert_eq(w[4], 8)
+    assert_eq(w[11], 7)
+    assert_eq(spiral_order([]).len(), 0)
+end
+
+#[test]
+fn test_generate_spiral() is
+    let g: [[int]] = generate_spiral(3)
+    assert_eq(g[0][0], 1)
+    assert_eq(g[0][2], 3)
+    assert_eq(g[1][2], 4)
+    assert_eq(g[2][2], 5)
+    assert_eq(g[2][0], 7)
+    assert_eq(g[1][1], 9)
+    assert_eq(generate_spiral(0).len(), 0)
+end

@@ -1,0 +1,44 @@
+;; Dutch national flag: sorts an array containing only 0, 1 and 2 in a single pass, in place.
+;; Time: O(n). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn sort_colors(mut a: [int]) is
+    let mut low: int = 0
+    let mut mid: int = 0
+    let mut high: int = a.len() - 1
+    while mid <= high is
+        if a[mid] == 0 is
+            let t: int = a[low]
+            a[low] = a[mid]
+            a[mid] = t
+            low += 1
+            mid += 1
+        elsif a[mid] == 1 is
+            mid += 1
+        else is
+            let t: int = a[mid]
+            a[mid] = a[high]
+            a[high] = t
+            high -= 1
+        end
+    end
+end
+
+#[test]
+fn test_sort_colors() is
+    let mut a: [int] = [2, 0, 2, 1, 1, 0]
+    sort_colors(a)
+    let expect: [int] = [0, 0, 1, 1, 2, 2]
+    let mut i: int = 0
+    while i < 6 is
+        assert_eq(a[i], expect[i])
+        i += 1
+    end
+    let mut b: [int] = [2, 2, 2]
+    sort_colors(b)
+    assert_eq(b[0], 2)
+    let mut e: [int] = []
+    sort_colors(e)
+    assert_eq(e.len(), 0)
+end

@@ -1,0 +1,50 @@
+;; Bubble sort — repeatedly swaps adjacent out-of-order elements.
+;; Time: O(n^2) worst/average, O(n) best (early exit). Space: O(1). Stable, in place.
+using "2026"
+use "std -> test" from "test"
+
+pub fn bubble_sort(mut arr: [int]) is
+    let n: int = arr.len()
+    let mut i: int = 0
+    while i < n is
+        let mut swapped: bool = false
+        let mut j: int = 0
+        while j < n - 1 - i is
+            if arr[j] > arr[j + 1] is
+                let t: int = arr[j]
+                arr[j] = arr[j + 1]
+                arr[j + 1] = t
+                swapped = true
+            end
+            j += 1
+        end
+        if !swapped is return end
+        i += 1
+    end
+end
+
+#[test]
+fn test_bubble_sort_basic() is
+    let mut a: [int] = [5, 2, 9, 1, 5, 6]
+    bubble_sort(a)
+    assert_eq(a[0], 1)
+    assert_eq(a[1], 2)
+    assert_eq(a[2], 5)
+    assert_eq(a[3], 5)
+    assert_eq(a[4], 6)
+    assert_eq(a[5], 9)
+end
+
+#[test]
+fn test_bubble_sort_edge() is
+    let mut e: [int] = []
+    bubble_sort(e)
+    assert_eq(e.len(), 0)
+    let mut one: [int] = [7]
+    bubble_sort(one)
+    assert_eq(one[0], 7)
+    let mut rev: [int] = [4, 3, 2, 1]
+    bubble_sort(rev)
+    assert_eq(rev[0], 1)
+    assert_eq(rev[3], 4)
+end

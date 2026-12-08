@@ -1,0 +1,35 @@
+;; Sliding window maximum with a monotonic deque of indices (stored in an array + head pointer).
+;; Time: O(n). Space: O(n).
+using "2026"
+use "std -> test" from "test"
+
+pub fn sliding_window_max(a: [int], k: int) -> [int] is
+    let mut out: [int] = []
+    if k <= 0 || k > a.len() is return out end
+    let mut dq: [int] = []
+    let mut head: int = 0
+    let mut i: int = 0
+    while i < a.len() is
+        if dq.len() > head && dq[head] <= i - k is head += 1 end
+        while dq.len() > head && a[dq[dq.len() - 1]] <= a[i] is dq.pop() end
+        dq.push(i)
+        if i >= k - 1 is out.push(a[dq[head]]) end
+        i += 1
+    end
+    return out
+end
+
+#[test]
+fn test_sliding_window_max() is
+    let r: [int] = sliding_window_max([1, 3, -1, -3, 5, 3, 6, 7], 3)
+    let expect: [int] = [3, 3, 5, 5, 6, 7]
+    assert_eq(r.len(), 6)
+    let mut i: int = 0
+    while i < 6 is
+        assert_eq(r[i], expect[i])
+        i += 1
+    end
+    assert_eq(sliding_window_max([1], 1)[0], 1)
+    assert_eq(sliding_window_max([4, 2], 5).len(), 0)
+    assert_eq(sliding_window_max([9, 8, 7], 1).len(), 3)
+end

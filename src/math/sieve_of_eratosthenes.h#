@@ -1,0 +1,46 @@
+;; Sieve of Eratosthenes — all primes up to n.
+;; Time: O(n log log n). Space: O(n).
+using "2026"
+use "std -> test" from "test"
+
+pub fn sieve(n: int) -> [int] is
+    let mut primes: [int] = []
+    if n < 2 is return primes end
+    let mut is_p: [bool] = []
+    let mut i: int = 0
+    while i <= n is
+        is_p.push(true)
+        i += 1
+    end
+    is_p[0] = false
+    is_p[1] = false
+    i = 2
+    while i * i <= n is
+        if is_p[i] is
+            let mut j: int = i * i
+            while j <= n is
+                is_p[j] = false
+                j += i
+            end
+        end
+        i += 1
+    end
+    i = 2
+    while i <= n is
+        if is_p[i] is primes.push(i) end
+        i += 1
+    end
+    return primes
+end
+
+#[test]
+fn test_sieve() is
+    let p: [int] = sieve(30)
+    assert_eq(p.len(), 10)
+    assert_eq(p[0], 2)
+    assert_eq(p[9], 29)
+    assert_eq(sieve(1).len(), 0)
+    assert_eq(sieve(2).len(), 1)
+    assert_eq(sieve(100).len(), 25)
+    assert_eq(sieve(10000).len(), 1229)
+end

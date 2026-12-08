@@ -6,7 +6,7 @@ Thanks for adding to Algorithms-in-H-Sharp! This is a learning-oriented collecti
 
 - [ ] One algorithm (or a closely related family) per file under `src/<category>/<snake_case>.h#`
 - [ ] First line is a `;;` comment: *what it does* — then complexity and any preconditions
-- [ ] `using "2026"` and `use "std -> test" from "test"` at the top
+- [ ] `using "2026"` or `"using 2027"` and `use "std -> test" from "test"` at the top
 - [ ] File is self-contained (no `mod`, no other files of this repository)
 - [ ] Public API is `pub fn`; helpers stay private
 - [ ] At least two `#[test]` functions: typical behaviour **and** edge cases

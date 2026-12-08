@@ -1,0 +1,63 @@
+;; Counting sort — for integers in a known small range [min, max].
+;; Time: O(n + k) where k = max - min + 1. Space: O(n + k). Stable.
+using "2026"
+use "std -> test" from "test"
+
+pub fn counting_sort(mut arr: [int]) is
+    let n: int = arr.len()
+    if n < 2 is return end
+    let mut lo: int = arr[0]
+    let mut hi: int = arr[0]
+    let mut i: int = 1
+    while i < n is
+        if arr[i] < lo is lo = arr[i] end
+        if arr[i] > hi is hi = arr[i] end
+        i += 1
+    end
+    let k: int = hi - lo + 1
+    let mut count: [int] = []
+    i = 0
+    while i < k is
+        count.push(0)
+        i += 1
+    end
+    i = 0
+    while i < n is
+        count[arr[i] - lo] = count[arr[i] - lo] + 1
+        i += 1
+    end
+    let mut idx: int = 0
+    let mut v: int = 0
+    while v < k is
+        let mut c: int = count[v]
+        while c > 0 is
+            arr[idx] = v + lo
+            idx += 1
+            c -= 1
+        end
+        v += 1
+    end
+end
+
+#[test]
+fn test_counting_sort() is
+    let mut a: [int] = [4, 2, 2, 8, 3, 3, 1]
+    counting_sort(a)
+    assert_eq(a[0], 1)
+    assert_eq(a[1], 2)
+    assert_eq(a[2], 2)
+    assert_eq(a[3], 3)
+    assert_eq(a[4], 3)
+    assert_eq(a[5], 4)
+    assert_eq(a[6], 8)
+end
+
+#[test]
+fn test_counting_sort_negative() is
+    let mut a: [int] = [-5, 3, -5, 0, 2]
+    counting_sort(a)
+    assert_eq(a[0], -5)
+    assert_eq(a[1], -5)
+    assert_eq(a[2], 0)
+    assert_eq(a[4], 3)
+end

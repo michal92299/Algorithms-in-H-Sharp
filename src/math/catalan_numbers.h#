@@ -1,0 +1,25 @@
+;; Catalan numbers C(n) = C(n-1) * 2(2n-1) / (n+1). Fits in 64 bits up to C(35).
+;; Time: O(n). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn catalan(n: int) -> int is
+    let mut c: int = 1
+    let mut i: int = 1
+    while i <= n is
+        c = c * 2 * (2 * i - 1) / (i + 1)
+        i += 1
+    end
+    return c
+end
+
+#[test]
+fn test_catalan() is
+    assert_eq(catalan(0), 1)
+    assert_eq(catalan(1), 1)
+    assert_eq(catalan(2), 2)
+    assert_eq(catalan(3), 5)
+    assert_eq(catalan(4), 14)
+    assert_eq(catalan(10), 16796)
+    assert_eq(catalan(19), 1767263190)
+end

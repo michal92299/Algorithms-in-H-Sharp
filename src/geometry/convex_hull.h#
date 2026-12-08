@@ -1,0 +1,78 @@
+;; Convex hull by Andrew's monotone chain (integer coordinates). Returns hull vertices in
+;; counter-clockwise order starting from the lowest-leftmost point, excluding collinear points.
+;; Time: O(n log n) (insertion sort here: O(n^2) worst). Space: O(n).
+using "2026"
+use "std -> test" from "test"
+
+fn cross(ox: int, oy: int, ax: int, ay: int, bx: int, by: int) -> int is
+    return (ax - ox) * (by - oy) - (ay - oy) * (bx - ox)
+end
+
+pub fn convex_hull(xs: [int], ys: [int]) -> [[int]] is
+    let n: int = xs.len()
+    let mut idx: [int] = []
+    let mut i: int = 0
+    while i < n is
+        idx.push(i)
+        i += 1
+    end
+    i = 1
+    while i < n is
+        let key: int = idx[i]
+        let mut j: int = i - 1
+        while j >= 0 && (xs[idx[j]] > xs[key] || (xs[idx[j]] == xs[key] && ys[idx[j]] > ys[key])) is
+            idx[j + 1] = idx[j]
+            j -= 1
+        end
+        idx[j + 1] = key
+        i += 1
+    end
+    if n < 3 is
+        let mut small: [[int]] = []
+        for k in idx is small.push([xs[k], ys[k]]) end
+        return small
+    end
+    let mut hull: [int] = []
+    for k in idx is
+        while hull.len() >= 2 && cross(xs[hull[hull.len() - 2]], ys[hull[hull.len() - 2]], xs[hull[hull.len() - 1]], ys[hull[hull.len() - 1]], xs[k], ys[k]) <= 0 is
+            hull.pop()
+        end
+        hull.push(k)
+    end
+    let lower: int = hull.len() + 1
+    let mut t: int = n - 2
+    while t >= 0 is
+        let k: int = idx[t]
+        while hull.len() >= lower && cross(xs[hull[hull.len() - 2]], ys[hull[hull.len() - 2]], xs[hull[hull.len() - 1]], ys[hull[hull.len() - 1]], xs[k], ys[k]) <= 0 is
+            hull.pop()
+        end
+        hull.push(k)
+        t -= 1
+    end
+    hull.pop()
+    let mut out: [[int]] = []
+    for k in hull is out.push([xs[k], ys[k]]) end
+    return out
+end
+
+#[test]
+fn test_convex_hull_square_with_interior() is
+    let h: [[int]] = convex_hull([0, 2, 2, 0, 1], [0, 0, 2, 2, 1])
+    assert_eq(h.len(), 4)
+    assert_eq(h[0][0], 0)
+    assert_eq(h[0][1], 0)
+    assert_eq(h[1][0], 2)
+    assert_eq(h[1][1], 0)
+    assert_eq(h[2][0], 2)
+    assert_eq(h[2][1], 2)
+    assert_eq(h[3][0], 0)
+    assert_eq(h[3][1], 2)
+end
+
+#[test]
+fn test_convex_hull_collinear_and_small() is
+    assert_eq(convex_hull([0, 1, 2, 3], [0, 1, 2, 3]).len(), 2)
+    assert_eq(convex_hull([5], [5]).len(), 1)
+    assert_eq(convex_hull([], []).len(), 0)
+    assert_eq(convex_hull([0, 4, 2, 2], [0, 0, 3, 1]).len(), 3)
+end

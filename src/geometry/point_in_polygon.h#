@@ -1,0 +1,55 @@
+;; Point-in-polygon with the ray casting (even-odd) rule, integer coordinates.
+;; Points exactly on an edge are reported as inside. Time: O(n).
+using "2026"
+use "std -> test" from "test"
+
+fn on_segment(px: int, py: int, ax: int, ay: int, bx: int, by: int) -> bool is
+    let cross: int = (bx - ax) * (py - ay) - (by - ay) * (px - ax)
+    if cross != 0 is return false end
+    let minx: int = if ax < bx then ax else bx
+    let maxx: int = if ax < bx then bx else ax
+    let miny: int = if ay < by then ay else by
+    let maxy: int = if ay < by then by else ay
+    return px >= minx && px <= maxx && py >= miny && py <= maxy
+end
+
+pub fn point_in_polygon(xs: [int], ys: [int], px: int, py: int) -> bool is
+    let n: int = xs.len()
+    let mut inside: bool = false
+    let mut i: int = 0
+    while i < n is
+        let j: int = (i + 1) % n
+        if on_segment(px, py, xs[i], ys[i], xs[j], ys[j]) is return true end
+        if (ys[i] > py) != (ys[j] > py) is
+            ;; x coordinate of the edge at height py, compared without division
+            let lhs: int = (px - xs[i]) * (ys[j] - ys[i])
+            let rhs: int = (xs[j] - xs[i]) * (py - ys[i])
+            let positive: bool = ys[j] > ys[i]
+            if (positive && lhs < rhs) || (!positive && lhs > rhs) is inside = !inside end
+        end
+        i += 1
+    end
+    return inside
+end
+
+#[test]
+fn test_point_in_polygon() is
+    let xs: [int] = [0, 4, 4, 0]
+    let ys: [int] = [0, 0, 4, 4]
+    assert_true(point_in_polygon(xs, ys, 2, 2))
+    assert_true(!point_in_polygon(xs, ys, 5, 2))
+    assert_true(!point_in_polygon(xs, ys, -1, -1))
+    assert_true(point_in_polygon(xs, ys, 0, 2))
+    assert_true(point_in_polygon(xs, ys, 4, 4))
+end
+
+#[test]
+fn test_point_in_concave_polygon() is
+    let xs: [int] = [0, 6, 6, 3, 0]
+    let ys: [int] = [0, 0, 6, 2, 6]
+    assert_true(point_in_polygon(xs, ys, 1, 1))
+    assert_true(!point_in_polygon(xs, ys, 3, 5))
+    assert_true(!point_in_polygon(xs, ys, 5, 5))
+    assert_true(point_in_polygon(xs, ys, 6, 5))
+    assert_true(point_in_polygon(xs, ys, 5, 1))
+end

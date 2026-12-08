@@ -1,0 +1,49 @@
+;; Topological sort (Kahn's algorithm). Returns an empty array when the graph has a cycle.
+;; Time: O(V + E). Space: O(V).
+using "2026"
+use "std -> test" from "test"
+
+pub fn topological_sort(adj: [[int]]) -> [int] is
+    let n: int = adj.len()
+    let mut indeg: [int] = []
+    let mut i: int = 0
+    while i < n is
+        indeg.push(0)
+        i += 1
+    end
+    for row in adj is
+        for v in row is indeg[v] = indeg[v] + 1 end
+    end
+    let mut queue: [int] = []
+    i = 0
+    while i < n is
+        if indeg[i] == 0 is queue.push(i) end
+        i += 1
+    end
+    let mut head: int = 0
+    while head < queue.len() is
+        let u: int = queue[head]
+        head += 1
+        for v in adj[u] is
+            indeg[v] = indeg[v] - 1
+            if indeg[v] == 0 is queue.push(v) end
+        end
+    end
+    if queue.len() != n is return [] end
+    return queue
+end
+
+#[test]
+fn test_topological_sort() is
+    let adj: [[int]] = [[1, 2], [3], [3], []]
+    let o: [int] = topological_sort(adj)
+    assert_eq(o.len(), 4)
+    assert_eq(o[0], 0)
+    assert_eq(o[3], 3)
+end
+
+#[test]
+fn test_topological_sort_cycle() is
+    assert_eq(topological_sort([[1], [2], [0]]).len(), 0)
+    assert_eq(topological_sort([]).len(), 0)
+end

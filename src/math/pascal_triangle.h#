@@ -1,0 +1,59 @@
+;; Pascal's triangle and binomial coefficients C(n, k).
+;; Time: O(n^2) for the triangle, O(min(k, n-k)) for a single coefficient. Space: O(n^2).
+using "2026"
+use "std -> test" from "test"
+
+pub fn pascal_triangle(rows: int) -> [[int]] is
+    let mut t: [[int]] = []
+    let mut r: int = 0
+    while r < rows is
+        let mut row: [int] = []
+        let mut c: int = 0
+        while c <= r is
+            if c == 0 || c == r is
+                row.push(1)
+            else is
+                let prev: [int] = t[r - 1]
+                row.push(prev[c - 1] + prev[c])
+            end
+            c += 1
+        end
+        t.push(row)
+        r += 1
+    end
+    return t
+end
+
+pub fn binomial(n: int, k: int) -> int is
+    if k < 0 || k > n is return 0 end
+    let mut kk: int = k
+    if kk > n - kk is kk = n - kk end
+    let mut r: int = 1
+    let mut i: int = 1
+    while i <= kk is
+        r = r * (n - kk + i) / i
+        i += 1
+    end
+    return r
+end
+
+#[test]
+fn test_pascal_triangle() is
+    let t: [[int]] = pascal_triangle(5)
+    assert_eq(t.len(), 5)
+    assert_eq(t[4][0], 1)
+    assert_eq(t[4][1], 4)
+    assert_eq(t[4][2], 6)
+    assert_eq(t[4][3], 4)
+    assert_eq(t[4][4], 1)
+end
+
+#[test]
+fn test_binomial() is
+    assert_eq(binomial(5, 2), 10)
+    assert_eq(binomial(10, 0), 1)
+    assert_eq(binomial(10, 10), 1)
+    assert_eq(binomial(52, 5), 2598960)
+    assert_eq(binomial(5, 7), 0)
+    assert_eq(binomial(5, -1), 0)
+end

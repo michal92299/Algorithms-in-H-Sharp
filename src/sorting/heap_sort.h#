@@ -1,0 +1,61 @@
+;; Heap sort — builds a max-heap, then repeatedly extracts the maximum.
+;; Time: O(n log n) always. Space: O(1). Not stable, in place.
+using "2026"
+use "std -> test" from "test"
+
+fn sift_down(arr: [int], start: int, end_: int) is
+    let mut root: int = start
+    while 2 * root + 1 < end_ is
+        let mut child: int = 2 * root + 1
+        if child + 1 < end_ && arr[child] < arr[child + 1] is child += 1 end
+        if arr[root] < arr[child] is
+            let t: int = arr[root]
+            arr[root] = arr[child]
+            arr[child] = t
+            root = child
+        else is
+            return
+        end
+    end
+end
+
+pub fn heap_sort(mut arr: [int]) is
+    let n: int = arr.len()
+    if n < 2 is return end
+    let mut start: int = n / 2 - 1
+    while start >= 0 is
+        sift_down(arr, start, n)
+        start -= 1
+    end
+    let mut end_: int = n - 1
+    while end_ > 0 is
+        let t: int = arr[0]
+        arr[0] = arr[end_]
+        arr[end_] = t
+        sift_down(arr, 0, end_)
+        end_ -= 1
+    end
+end
+
+#[test]
+fn test_heap_sort() is
+    let mut a: [int] = [12, 11, 13, 5, 6, 7]
+    heap_sort(a)
+    assert_eq(a[0], 5)
+    assert_eq(a[1], 6)
+    assert_eq(a[2], 7)
+    assert_eq(a[3], 11)
+    assert_eq(a[4], 12)
+    assert_eq(a[5], 13)
+end
+
+#[test]
+fn test_heap_sort_edge() is
+    let mut e: [int] = []
+    heap_sort(e)
+    assert_eq(e.len(), 0)
+    let mut a: [int] = [3, 3, -1]
+    heap_sort(a)
+    assert_eq(a[0], -1)
+    assert_eq(a[2], 3)
+end

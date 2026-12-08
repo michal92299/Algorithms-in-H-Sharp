@@ -1,0 +1,43 @@
+;; Primality testing by trial division (6k +/- 1 optimisation).
+;; Time: O(sqrt n). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn is_prime(n: int) -> bool is
+    if n < 2 is return false end
+    if n < 4 is return true end
+    if n % 2 == 0 || n % 3 == 0 is return false end
+    let mut i: int = 5
+    while i * i <= n is
+        if n % i == 0 || n % (i + 2) == 0 is return false end
+        i += 6
+    end
+    return true
+end
+
+pub fn next_prime(n: int) -> int is
+    let mut c: int = n + 1
+    while !is_prime(c) is c += 1 end
+    return c
+end
+
+#[test]
+fn test_is_prime() is
+    assert_true(!is_prime(0))
+    assert_true(!is_prime(1))
+    assert_true(is_prime(2))
+    assert_true(is_prime(3))
+    assert_true(!is_prime(4))
+    assert_true(is_prime(97))
+    assert_true(!is_prime(100))
+    assert_true(is_prime(7919))
+    assert_true(is_prime(1000000007))
+    assert_true(!is_prime(1000000007 * 3))
+end
+
+#[test]
+fn test_next_prime() is
+    assert_eq(next_prime(1), 2)
+    assert_eq(next_prime(13), 17)
+    assert_eq(next_prime(100), 101)
+end

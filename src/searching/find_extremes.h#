@@ -1,0 +1,42 @@
+;; Finds the minimum, maximum and the index of the maximum in one linear pass.
+;; Time: O(n). Space: O(1). Requires a non-empty array.
+using "2026"
+use "std -> test" from "test"
+
+pub fn find_min(arr: [int]) -> int is
+    let mut m: int = arr[0]
+    let mut i: int = 1
+    while i < arr.len() is
+        if arr[i] < m is m = arr[i] end
+        i += 1
+    end
+    return m
+end
+
+pub fn find_max(arr: [int]) -> int is
+    let mut m: int = arr[0]
+    let mut i: int = 1
+    while i < arr.len() is
+        if arr[i] > m is m = arr[i] end
+        i += 1
+    end
+    return m
+end
+
+pub fn find_argmax(arr: [int]) -> int is
+    let mut best: int = 0
+    let mut i: int = 1
+    while i < arr.len() is
+        if arr[i] > arr[best] is best = i end
+        i += 1
+    end
+    return best
+end
+
+#[test]
+fn test_find_extremes() is
+    let a: [int] = [3, -2, 9, 4, 9, 0]
+    assert_eq(find_min(a), -2)
+    assert_eq(find_max(a), 9)
+    assert_eq(find_argmax(a), 2)
+end

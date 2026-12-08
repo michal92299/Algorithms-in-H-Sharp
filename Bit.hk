@@ -1,0 +1,13 @@
+[package]
+-> name        => algorithms-in-h-sharp
+-> version     => 0.1.0
+-> description => Algorithms and data structures implemented in H#, tested with `bit test`
+-> license     => MIT
+-> lang        => h#
+
+[edition]
+-> edition   => 2026
+-> toolchain => 1.0
+
+[layout]
+-> src => src

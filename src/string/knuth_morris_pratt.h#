@@ -1,0 +1,64 @@
+;; Knuth–Morris–Pratt substring search using the prefix function (failure table).
+;; Time: O(n + m). Space: O(m). Returns every start index of `pattern` in `text`.
+using "2026"
+use "std -> test" from "test"
+
+pub fn prefix_function(p: string) -> [int] is
+    let m: int = p.len()
+    let mut pi: [int] = []
+    let mut i: int = 0
+    while i < m is
+        pi.push(0)
+        i += 1
+    end
+    i = 1
+    while i < m is
+        let mut k: int = pi[i - 1]
+        while k > 0 && byte_at(p, i) != byte_at(p, k) is k = pi[k - 1] end
+        if byte_at(p, i) == byte_at(p, k) is k += 1 end
+        pi[i] = k
+        i += 1
+    end
+    return pi
+end
+
+pub fn kmp_search(text: string, pattern: string) -> [int] is
+    let mut found: [int] = []
+    let m: int = pattern.len()
+    if m == 0 || m > text.len() is return found end
+    let pi: [int] = prefix_function(pattern)
+    let mut k: int = 0
+    let mut i: int = 0
+    while i < text.len() is
+        while k > 0 && byte_at(text, i) != byte_at(pattern, k) is k = pi[k - 1] end
+        if byte_at(text, i) == byte_at(pattern, k) is k += 1 end
+        if k == m is
+            found.push(i - m + 1)
+            k = pi[k - 1]
+        end
+        i += 1
+    end
+    return found
+end
+
+#[test]
+fn test_prefix_function() is
+    let pi: [int] = prefix_function("ababaca")
+    assert_eq(pi[0], 0)
+    assert_eq(pi[3], 2)
+    assert_eq(pi[4], 3)
+    assert_eq(pi[6], 1)
+end
+
+#[test]
+fn test_kmp_search() is
+    let r: [int] = kmp_search("abababcabab", "abab")
+    assert_eq(r.len(), 3)
+    assert_eq(r[0], 0)
+    assert_eq(r[1], 2)
+    assert_eq(r[2], 7)
+    assert_eq(kmp_search("aaaa", "aa").len(), 3)
+    assert_eq(kmp_search("hello", "xyz").len(), 0)
+    assert_eq(kmp_search("abc", "").len(), 0)
+    assert_eq(kmp_search("ab", "abc").len(), 0)
+end

@@ -1,0 +1,60 @@
+;; Digit utilities: digit sum, digit count, reversal and palindrome checks for integers.
+;; Time: O(d) with d decimal digits. Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn digit_sum(n: int) -> int is
+    let mut t: int = abs(n)
+    let mut s: int = 0
+    while t > 0 is
+        s += t % 10
+        t = t / 10
+    end
+    return s
+end
+
+pub fn digit_count(n: int) -> int is
+    if n == 0 is return 1 end
+    let mut t: int = abs(n)
+    let mut c: int = 0
+    while t > 0 is
+        c += 1
+        t = t / 10
+    end
+    return c
+end
+
+pub fn reverse_number(n: int) -> int is
+    let neg: bool = n < 0
+    let mut t: int = abs(n)
+    let mut r: int = 0
+    while t > 0 is
+        r = r * 10 + t % 10
+        t = t / 10
+    end
+    if neg is return 0 - r end
+    return r
+end
+
+pub fn is_palindrome_number(n: int) -> bool is
+    if n < 0 is return false end
+    return n == reverse_number(n)
+end
+
+#[test]
+fn test_digit_ops() is
+    assert_eq(digit_sum(12345), 15)
+    assert_eq(digit_sum(-909), 18)
+    assert_eq(digit_count(0), 1)
+    assert_eq(digit_count(99999), 5)
+    assert_eq(reverse_number(1230), 321)
+    assert_eq(reverse_number(-45), -54)
+end
+
+#[test]
+fn test_is_palindrome_number() is
+    assert_true(is_palindrome_number(121))
+    assert_true(is_palindrome_number(0))
+    assert_true(!is_palindrome_number(123))
+    assert_true(!is_palindrome_number(-121))
+end

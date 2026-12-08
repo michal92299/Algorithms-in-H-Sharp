@@ -1,0 +1,24 @@
+;; Adler-32 checksum (RFC 1950): two running sums modulo 65521. Used by zlib.
+;; Time: O(n). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn adler32(s: string) -> int is
+    let mut a: int = 1
+    let mut b: int = 0
+    let mut i: int = 0
+    while i < s.len() is
+        a = (a + byte_at(s, i)) % 65521
+        b = (b + a) % 65521
+        i += 1
+    end
+    return b * 65536 + a
+end
+
+#[test]
+fn test_adler32() is
+    assert_eq(adler32(""), 1)
+    assert_eq(adler32("a"), 6422626)
+    assert_eq(adler32("Wikipedia"), 300286872)
+    assert_eq(adler32("abc"), 38600999)
+end

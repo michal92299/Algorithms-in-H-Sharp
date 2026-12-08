@@ -1,0 +1,53 @@
+;; Prim's minimum spanning tree on a dense symmetric weight matrix (0 = no edge for i != j).
+;; Returns total MST weight, or -1 when the graph is disconnected.
+;; Time: O(V^2). Space: O(V).
+using "2026"
+use "std -> test" from "test"
+
+pub fn prim(w: [[int]]) -> int is
+    let n: int = w.len()
+    if n == 0 is return 0 end
+    let big: int = 4611686018427387903
+    let mut key: [int] = []
+    let mut in_tree: [bool] = []
+    let mut i: int = 0
+    while i < n is
+        key.push(big)
+        in_tree.push(false)
+        i += 1
+    end
+    key[0] = 0
+    let mut total: int = 0
+    let mut step: int = 0
+    while step < n is
+        let mut u: int = -1
+        i = 0
+        while i < n is
+            if !in_tree[i] && (u == -1 || key[i] < key[u]) is u = i end
+            i += 1
+        end
+        if key[u] == big is return -1 end
+        in_tree[u] = true
+        total += key[u]
+        let mut v: int = 0
+        while v < n is
+            if w[u][v] > 0 && !in_tree[v] && w[u][v] < key[v] is key[v] = w[u][v] end
+            v += 1
+        end
+        step += 1
+    end
+    return total
+end
+
+#[test]
+fn test_prim() is
+    let w: [[int]] = [[0, 2, 0, 6, 0], [2, 0, 3, 8, 5], [0, 3, 0, 0, 7], [6, 8, 0, 0, 9], [0, 5, 7, 9, 0]]
+    assert_eq(prim(w), 16)
+end
+
+#[test]
+fn test_prim_disconnected_and_trivial() is
+    assert_eq(prim([[0, 0], [0, 0]]), -1)
+    assert_eq(prim([[0]]), 0)
+    assert_eq(prim([]), 0)
+end

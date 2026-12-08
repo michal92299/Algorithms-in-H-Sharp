@@ -1,0 +1,69 @@
+;; Manacher's algorithm — longest palindromic substring in linear time.
+;; Time: O(n). Space: O(n). Returns the first longest palindrome found.
+using "2026"
+use "std -> test" from "test"
+
+pub fn longest_palindrome(s: string) -> string is
+    let n: int = s.len()
+    if n == 0 is return "" end
+    ;; transformed string: ^#a#b#c#$ represented through index arithmetic on `t`
+    let mut t: [int] = [94]
+    let mut i: int = 0
+    while i < n is
+        t.push(35)
+        t.push(byte_at(s, i))
+        i += 1
+    end
+    t.push(35)
+    t.push(36)
+    let tn: int = t.len()
+    let mut p: [int] = []
+    i = 0
+    while i < tn is
+        p.push(0)
+        i += 1
+    end
+    let mut center: int = 0
+    let mut right: int = 0
+    i = 1
+    while i < tn - 1 is
+        if i < right is
+            let mirror: int = 2 * center - i
+            p[i] = if right - i < p[mirror] then right - i else p[mirror]
+        end
+        while t[i + 1 + p[i]] == t[i - 1 - p[i]] is p[i] = p[i] + 1 end
+        if i + p[i] > right is
+            center = i
+            right = i + p[i]
+        end
+        i += 1
+    end
+    let mut best_len: int = 0
+    let mut best_center: int = 0
+    i = 1
+    while i < tn - 1 is
+        if p[i] > best_len is
+            best_len = p[i]
+            best_center = i
+        end
+        i += 1
+    end
+    let start: int = (best_center - best_len) / 2
+    let mut out: string = ""
+    i = start
+    while i < start + best_len is
+        out = out + str_from_byte(byte_at(s, i))
+        i += 1
+    end
+    return out
+end
+
+#[test]
+fn test_longest_palindrome() is
+    assert_true(longest_palindrome("babad") == "bab")
+    assert_true(longest_palindrome("cbbd") == "bb")
+    assert_true(longest_palindrome("a") == "a")
+    assert_true(longest_palindrome("") == "")
+    assert_true(longest_palindrome("forgeeksskeegfor") == "geeksskeeg")
+    assert_true(longest_palindrome("abcd") == "a")
+end

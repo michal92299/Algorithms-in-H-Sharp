@@ -1,0 +1,44 @@
+;; Chinese remainder theorem for pairwise coprime moduli.
+;; Finds the smallest x >= 0 with x = r[i] (mod m[i]) for all i; -1 if moduli are not coprime.
+;; Time: O(k log M). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+fn ext_gcd(a: int, b: int) -> [int] is
+    if b == 0 is return [a, 1, 0] end
+    let r: [int] = ext_gcd(b, a % b)
+    return [r[0], r[2], r[1] - (a / b) * r[2]]
+end
+
+fn inverse(a: int, m: int) -> int is
+    let r: [int] = ext_gcd(((a % m) + m) % m, m)
+    if r[0] != 1 is return -1 end
+    return ((r[1] % m) + m) % m
+end
+
+pub fn crt(rem: [int], mods: [int]) -> int is
+    let mut x: int = 0
+    let mut prod: int = 1
+    for m in mods is prod *= m end
+    let mut i: int = 0
+    while i < mods.len() is
+        let pp: int = prod / mods[i]
+        let inv: int = inverse(pp % mods[i], mods[i])
+        if inv < 0 is return -1 end
+        x = (x + (rem[i] % mods[i]) * inv % mods[i] * pp) % prod
+        i += 1
+    end
+    return ((x % prod) + prod) % prod
+end
+
+#[test]
+fn test_crt() is
+    assert_eq(crt([2, 3, 2], [3, 5, 7]), 23)
+    assert_eq(crt([1, 4, 6], [3, 5, 7]), 34)
+    assert_eq(crt([0], [5]), 0)
+end
+
+#[test]
+fn test_crt_not_coprime() is
+    assert_eq(crt([1, 1], [4, 6]), -1)
+end

@@ -1,0 +1,64 @@
+;; Kruskal's minimum spanning tree with union-find. Edges are [u, v, w].
+;; Returns the total MST weight, or -1 if the graph is disconnected.
+;; Time: O(E log E). Space: O(V + E).
+using "2026"
+use "std -> test" from "test"
+
+fn find(parent: [int], x: int) -> int is
+    let mut r: int = x
+    while parent[r] != r is r = parent[r] end
+    let mut c: int = x
+    while parent[c] != r is
+        let nx: int = parent[c]
+        parent[c] = r
+        c = nx
+    end
+    return r
+end
+
+pub fn kruskal(n: int, edges: [[int]]) -> int is
+    let mut sorted: [[int]] = []
+    for e in edges is sorted.push(e) end
+    let mut i: int = 1
+    while i < sorted.len() is
+        let key: [int] = sorted[i]
+        let mut j: int = i - 1
+        while j >= 0 && sorted[j][2] > key[2] is
+            sorted[j + 1] = sorted[j]
+            j -= 1
+        end
+        sorted[j + 1] = key
+        i += 1
+    end
+    let mut parent: [int] = []
+    i = 0
+    while i < n is
+        parent.push(i)
+        i += 1
+    end
+    let mut total: int = 0
+    let mut used: int = 0
+    for e in sorted is
+        let a: int = find(parent, e[0])
+        let b: int = find(parent, e[1])
+        if a != b is
+            parent[a] = b
+            total += e[2]
+            used += 1
+        end
+    end
+    if n > 0 && used != n - 1 is return -1 end
+    return total
+end
+
+#[test]
+fn test_kruskal() is
+    let edges: [[int]] = [[0, 1, 10], [0, 2, 6], [0, 3, 5], [1, 3, 15], [2, 3, 4]]
+    assert_eq(kruskal(4, edges), 19)
+end
+
+#[test]
+fn test_kruskal_disconnected() is
+    assert_eq(kruskal(4, [[0, 1, 1], [2, 3, 1]]), -1)
+    assert_eq(kruskal(1, []), 0)
+end

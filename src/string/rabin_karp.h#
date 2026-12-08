@@ -1,0 +1,59 @@
+;; Rabin–Karp substring search with a rolling polynomial hash (mod a large prime).
+;; Time: O(n + m) average, O(n*m) worst. Candidate matches are verified byte-by-byte.
+using "2026"
+use "std -> test" from "test"
+
+pub fn rabin_karp(text: string, pattern: string) -> [int] is
+    let mut found: [int] = []
+    let n: int = text.len()
+    let m: int = pattern.len()
+    if m == 0 || m > n is return found end
+    let base: int = 256
+    let md: int = 1000000007
+    let mut high: int = 1
+    let mut i: int = 0
+    while i < m - 1 is
+        high = high * base % md
+        i += 1
+    end
+    let mut hp: int = 0
+    let mut ht: int = 0
+    i = 0
+    while i < m is
+        hp = (hp * base + byte_at(pattern, i)) % md
+        ht = (ht * base + byte_at(text, i)) % md
+        i += 1
+    end
+    i = 0
+    while i + m <= n is
+        if hp == ht is
+            let mut ok: bool = true
+            let mut j: int = 0
+            while j < m is
+                if byte_at(text, i + j) != byte_at(pattern, j) is
+                    ok = false
+                    break
+                end
+                j += 1
+            end
+            if ok is found.push(i) end
+        end
+        if i + m < n is
+            ht = ((ht - byte_at(text, i) * high % md + md) * base + byte_at(text, i + m)) % md
+        end
+        i += 1
+    end
+    return found
+end
+
+#[test]
+fn test_rabin_karp() is
+    let r: [int] = rabin_karp("GEEKS FOR GEEKS", "GEEKS")
+    assert_eq(r.len(), 2)
+    assert_eq(r[0], 0)
+    assert_eq(r[1], 10)
+    assert_eq(rabin_karp("aaaaa", "aa").len(), 4)
+    assert_eq(rabin_karp("abc", "d").len(), 0)
+    assert_eq(rabin_karp("abc", "").len(), 0)
+    assert_eq(rabin_karp("abcabc", "cab")[0], 2)
+end

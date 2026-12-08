@@ -1,0 +1,77 @@
+;; Merge sort — divide and conquer, merges two sorted halves.
+;; Time: O(n log n) always. Space: O(n). Stable.
+using "2026"
+use "std -> test" from "test"
+
+fn merge(src: [int], tmp: [int], lo: int, mid: int, hi: int) is
+    let mut i: int = lo
+    let mut j: int = mid
+    let mut k: int = lo
+    while i < mid && j < hi is
+        if src[i] <= src[j] is
+            tmp[k] = src[i]
+            i += 1
+        else is
+            tmp[k] = src[j]
+            j += 1
+        end
+        k += 1
+    end
+    while i < mid is
+        tmp[k] = src[i]
+        i += 1
+        k += 1
+    end
+    while j < hi is
+        tmp[k] = src[j]
+        j += 1
+        k += 1
+    end
+    let mut c: int = lo
+    while c < hi is
+        src[c] = tmp[c]
+        c += 1
+    end
+end
+
+fn sort_range(arr: [int], tmp: [int], lo: int, hi: int) is
+    if hi - lo < 2 is return end
+    let mid: int = lo + (hi - lo) / 2
+    sort_range(arr, tmp, lo, mid)
+    sort_range(arr, tmp, mid, hi)
+    merge(arr, tmp, lo, mid, hi)
+end
+
+pub fn merge_sort(mut arr: [int]) is
+    let mut tmp: [int] = []
+    let mut i: int = 0
+    while i < arr.len() is
+        tmp.push(0)
+        i += 1
+    end
+    sort_range(arr, tmp, 0, arr.len())
+end
+
+#[test]
+fn test_merge_sort() is
+    let mut a: [int] = [38, 27, 43, 3, 9, 82, 10]
+    merge_sort(a)
+    assert_eq(a[0], 3)
+    assert_eq(a[1], 9)
+    assert_eq(a[2], 10)
+    assert_eq(a[3], 27)
+    assert_eq(a[4], 38)
+    assert_eq(a[5], 43)
+    assert_eq(a[6], 82)
+end
+
+#[test]
+fn test_merge_sort_edge() is
+    let mut e: [int] = []
+    merge_sort(e)
+    assert_eq(e.len(), 0)
+    let mut b: [int] = [2, 1]
+    merge_sort(b)
+    assert_eq(b[0], 1)
+    assert_eq(b[1], 2)
+end

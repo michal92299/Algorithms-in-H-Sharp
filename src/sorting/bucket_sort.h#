@@ -1,0 +1,80 @@
+;; Bucket sort — distributes values into buckets, sorts each (insertion sort), concatenates.
+;; Time: O(n + k) average for uniformly distributed input, O(n^2) worst. Space: O(n + k).
+using "2026"
+use "std -> test" from "test"
+
+pub fn bucket_sort(mut arr: [int]) is
+    let n: int = arr.len()
+    if n < 2 is return end
+    let mut lo: int = arr[0]
+    let mut hi: int = arr[0]
+    let mut i: int = 1
+    while i < n is
+        if arr[i] < lo is lo = arr[i] end
+        if arr[i] > hi is hi = arr[i] end
+        i += 1
+    end
+    let span: int = hi - lo + 1
+    let mut buckets: [[int]] = []
+    i = 0
+    while i < n is
+        let mut b: [int] = []
+        buckets.push(b)
+        i += 1
+    end
+    i = 0
+    while i < n is
+        let idx: int = (arr[i] - lo) * n / span
+        let mut target: [int] = buckets[idx]
+        target.push(arr[i])
+        i += 1
+    end
+    let mut out: int = 0
+    let mut b: int = 0
+    while b < n is
+        let bk: [int] = buckets[b]
+        let m: int = bk.len()
+        let mut x: int = 1
+        while x < m is
+            let key: int = bk[x]
+            let mut y: int = x - 1
+            while y >= 0 && bk[y] > key is
+                bk[y + 1] = bk[y]
+                y -= 1
+            end
+            bk[y + 1] = key
+            x += 1
+        end
+        x = 0
+        while x < m is
+            arr[out] = bk[x]
+            out += 1
+            x += 1
+        end
+        b += 1
+    end
+end
+
+#[test]
+fn test_bucket_sort() is
+    let mut a: [int] = [29, 25, 3, 49, 9, 37, 21, 43]
+    bucket_sort(a)
+    assert_eq(a[0], 3)
+    assert_eq(a[1], 9)
+    assert_eq(a[2], 21)
+    assert_eq(a[3], 25)
+    assert_eq(a[4], 29)
+    assert_eq(a[5], 37)
+    assert_eq(a[6], 43)
+    assert_eq(a[7], 49)
+end
+
+#[test]
+fn test_bucket_sort_negative() is
+    let mut a: [int] = [-3, 5, -10, 0, 5]
+    bucket_sort(a)
+    assert_eq(a[0], -10)
+    assert_eq(a[1], -3)
+    assert_eq(a[2], 0)
+    assert_eq(a[4], 5)
+end

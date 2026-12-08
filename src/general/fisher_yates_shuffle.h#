@@ -1,0 +1,66 @@
+;; Fisher–Yates shuffle driven by a deterministic LCG, so results are reproducible for a seed.
+;; Time: O(n). Space: O(1). Every permutation is reachable; not cryptographically secure.
+using "2026"
+use "std -> test" from "test"
+
+;; Next state of a 31-bit linear congruential generator (glibc constants).
+pub fn lcg_next(state: int) -> int is
+    return (state * 1103515245 + 12345) & 0x7FFFFFFF
+end
+
+pub fn shuffle(mut a: [int], seed: int) is
+    let mut state: int = seed & 0x7FFFFFFF
+    let mut i: int = a.len() - 1
+    while i > 0 is
+        state = lcg_next(state)
+        let j: int = (state >> 8) % (i + 1)
+        let t: int = a[i]
+        a[i] = a[j]
+        a[j] = t
+        i -= 1
+    end
+end
+
+#[test]
+fn test_shuffle_is_permutation() is
+    let mut a: [int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    shuffle(a, 42)
+    let mut sum: int = 0
+    let mut seen: [bool] = []
+    let mut i: int = 0
+    while i <= 10 is
+        seen.push(false)
+        i += 1
+    end
+    for v in a is
+        sum += v
+        seen[v] = true
+    end
+    assert_eq(sum, 55)
+    i = 1
+    while i <= 10 is
+        assert_true(seen[i])
+        i += 1
+    end
+end
+
+#[test]
+fn test_shuffle_deterministic_and_changes_order() is
+    let mut a: [int] = [1, 2, 3, 4, 5, 6, 7, 8]
+    let mut b: [int] = [1, 2, 3, 4, 5, 6, 7, 8]
+    shuffle(a, 7)
+    shuffle(b, 7)
+    let mut same: bool = true
+    let mut moved: bool = false
+    let mut i: int = 0
+    while i < 8 is
+        if a[i] != b[i] is same = false end
+        if a[i] != i + 1 is moved = true end
+        i += 1
+    end
+    assert_true(same)
+    assert_true(moved)
+    let mut one: [int] = [9]
+    shuffle(one, 1)
+    assert_eq(one[0], 9)
+end

@@ -1,0 +1,39 @@
+;; Boyer–Moore majority vote: finds the element appearing more than n/2 times, if any; else -1
+;; is returned via the `found` verification pass (values equal to -1 are handled by checking count).
+;; Time: O(n). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+;; Returns [value, 1] when a strict majority exists, otherwise [0, 0].
+pub fn majority_element(a: [int]) -> [int] is
+    let mut candidate: int = 0
+    let mut count: int = 0
+    for x in a is
+        if count == 0 is
+            candidate = x
+            count = 1
+        elsif x == candidate is
+            count += 1
+        else is
+            count -= 1
+        end
+    end
+    let mut occurrences: int = 0
+    for x in a is
+        if x == candidate is occurrences += 1 end
+    end
+    if occurrences * 2 > a.len() is return [candidate, 1] end
+    return [0, 0]
+end
+
+#[test]
+fn test_majority_element() is
+    let r: [int] = majority_element([2, 2, 1, 1, 1, 2, 2])
+    assert_eq(r[0], 2)
+    assert_eq(r[1], 1)
+    assert_eq(majority_element([3, 2, 3])[0], 3)
+    assert_eq(majority_element([1, 2, 3])[1], 0)
+    assert_eq(majority_element([1, 1, 2, 2])[1], 0)
+    assert_eq(majority_element([])[1], 0)
+    assert_eq(majority_element([-1, -1, 5])[0], -1)
+end

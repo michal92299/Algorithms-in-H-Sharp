@@ -1,0 +1,53 @@
+;; Fractional knapsack: items may be split; take by best value/weight ratio first.
+;; Returns the maximum value as f64. Time: O(n log n) (insertion sort here: O(n^2)).
+using "2026"
+use "std -> test" from "test"
+
+pub fn fractional_knapsack(values: [int], weights: [int], capacity: int) -> f64 is
+    let n: int = values.len()
+    let mut order: [int] = []
+    let mut i: int = 0
+    while i < n is
+        order.push(i)
+        i += 1
+    end
+    i = 1
+    while i < n is
+        let key: int = order[i]
+        let mut j: int = i - 1
+        ;; descending value/weight, compared via cross-multiplication
+        while j >= 0 && values[order[j]] * weights[key] < values[key] * weights[order[j]] is
+            order[j + 1] = order[j]
+            j -= 1
+        end
+        order[j + 1] = key
+        i += 1
+    end
+    let mut remaining: int = capacity
+    let mut total: f64 = 0.0
+    for idx in order is
+        if remaining <= 0 is break end
+        if weights[idx] <= remaining is
+            total += values[idx] as f64
+            remaining -= weights[idx]
+        else is
+            total += (values[idx] as f64) * (remaining as f64) / (weights[idx] as f64)
+            remaining = 0
+        end
+    end
+    return total
+end
+
+fn near(a: f64, b: f64) -> bool is
+    let d: f64 = a - b
+    if d < 0.0 is return (0.0 - d) < 0.000001 end
+    return d < 0.000001
+end
+
+#[test]
+fn test_fractional_knapsack() is
+    assert_true(near(fractional_knapsack([60, 100, 120], [10, 20, 30], 50), 240.0))
+    assert_true(near(fractional_knapsack([500], [30], 10), 166.666666667))
+    assert_true(near(fractional_knapsack([10, 20], [5, 5], 0), 0.0))
+    assert_true(near(fractional_knapsack([10, 20], [5, 5], 100), 30.0))
+end

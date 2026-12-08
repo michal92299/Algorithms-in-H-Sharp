@@ -1,0 +1,46 @@
+;; String reversal helpers: reverse a string, reverse the words of a sentence.
+;; Time: O(n). Space: O(n). Works on bytes (ASCII).
+using "2026"
+use "std -> test" from "test"
+
+pub fn reverse_string(s: string) -> string is
+    let mut out: string = ""
+    let mut i: int = s.len() - 1
+    while i >= 0 is
+        out = out + str_from_byte(byte_at(s, i))
+        i -= 1
+    end
+    return out
+end
+
+pub fn reverse_words(s: string) -> string is
+    let words: [string] = string_split(s, " ")
+    let mut out: string = ""
+    let mut i: int = words.len() - 1
+    let mut first: bool = true
+    while i >= 0 is
+        if words[i].len() > 0 is
+            if !first is out = out + " " end
+            out = out + words[i]
+            first = false
+        end
+        i -= 1
+    end
+    return out
+end
+
+#[test]
+fn test_reverse_string() is
+    assert_true(reverse_string("hello") == "olleh")
+    assert_true(reverse_string("") == "")
+    assert_true(reverse_string("a") == "a")
+    assert_true(reverse_string(reverse_string("H# lang")) == "H# lang")
+end
+
+#[test]
+fn test_reverse_words() is
+    assert_true(reverse_words("the sky is blue") == "blue is sky the")
+    assert_true(reverse_words("  hello   world ") == "world hello")
+    assert_true(reverse_words("single") == "single")
+    assert_true(reverse_words("") == "")
+end

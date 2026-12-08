@@ -1,0 +1,41 @@
+;; Anagram check: same letters with the same multiplicities, ignoring case and spaces.
+;; Time: O(n). Space: O(1) (fixed 26-entry table).
+using "2026"
+use "std -> test" from "test"
+
+fn letter_counts(s: string) -> [int] is
+    let mut counts: [int] = []
+    let mut i: int = 0
+    while i < 26 is
+        counts.push(0)
+        i += 1
+    end
+    i = 0
+    while i < s.len() is
+        let c: int = byte_at(s, i)
+        if c >= 65 && c <= 90 is counts[c - 65] = counts[c - 65] + 1 end
+        if c >= 97 && c <= 122 is counts[c - 97] = counts[c - 97] + 1 end
+        i += 1
+    end
+    return counts
+end
+
+pub fn is_anagram(a: string, b: string) -> bool is
+    let ca: [int] = letter_counts(a)
+    let cb: [int] = letter_counts(b)
+    let mut i: int = 0
+    while i < 26 is
+        if ca[i] != cb[i] is return false end
+        i += 1
+    end
+    return true
+end
+
+#[test]
+fn test_is_anagram() is
+    assert_true(is_anagram("listen", "silent"))
+    assert_true(is_anagram("Dormitory", "dirty room"))
+    assert_true(is_anagram("", ""))
+    assert_true(!is_anagram("hello", "world"))
+    assert_true(!is_anagram("aab", "abb"))
+end

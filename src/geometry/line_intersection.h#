@@ -1,0 +1,42 @@
+;; Segment intersection test using orientation (cross product) with collinear handling.
+;; Segments are (x1,y1)-(x2,y2) and (x3,y3)-(x4,y4); integer coordinates. Time: O(1).
+using "2026"
+use "std -> test" from "test"
+
+fn orient(ax: int, ay: int, bx: int, by: int, cx: int, cy: int) -> int is
+    let v: int = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+    if v > 0 is return 1 end
+    if v < 0 is return -1 end
+    return 0
+end
+
+fn within(ax: int, ay: int, bx: int, by: int, px: int, py: int) -> bool is
+    let lox: int = if ax < bx then ax else bx
+    let hix: int = if ax < bx then bx else ax
+    let loy: int = if ay < by then ay else by
+    let hiy: int = if ay < by then by else ay
+    return px >= lox && px <= hix && py >= loy && py <= hiy
+end
+
+pub fn segments_intersect(x1: int, y1: int, x2: int, y2: int, x3: int, y3: int, x4: int, y4: int) -> bool is
+    let o1: int = orient(x1, y1, x2, y2, x3, y3)
+    let o2: int = orient(x1, y1, x2, y2, x4, y4)
+    let o3: int = orient(x3, y3, x4, y4, x1, y1)
+    let o4: int = orient(x3, y3, x4, y4, x2, y2)
+    if o1 != o2 && o3 != o4 is return true end
+    if o1 == 0 && within(x1, y1, x2, y2, x3, y3) is return true end
+    if o2 == 0 && within(x1, y1, x2, y2, x4, y4) is return true end
+    if o3 == 0 && within(x3, y3, x4, y4, x1, y1) is return true end
+    if o4 == 0 && within(x3, y3, x4, y4, x2, y2) is return true end
+    return false
+end
+
+#[test]
+fn test_segments_intersect() is
+    assert_true(segments_intersect(0, 0, 4, 4, 0, 4, 4, 0))
+    assert_true(!segments_intersect(0, 0, 1, 1, 2, 2, 3, 3))
+    assert_true(segments_intersect(0, 0, 4, 0, 2, 0, 6, 0))
+    assert_true(segments_intersect(0, 0, 4, 4, 4, 4, 6, 2))
+    assert_true(!segments_intersect(0, 0, 4, 0, 0, 1, 4, 1))
+    assert_true(segments_intersect(0, 0, 2, 2, 1, 1, 3, 0))
+end

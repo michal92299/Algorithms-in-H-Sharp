@@ -1,0 +1,73 @@
+;; Cycle detection: directed graphs (DFS colouring) and undirected graphs (DFS with parent).
+;; Time: O(V + E). Space: O(V).
+using "2026"
+use "std -> test" from "test"
+
+fn dir_dfs(adj: [[int]], u: int, state: [int]) -> bool is
+    state[u] = 1
+    for v in adj[u] is
+        if state[v] == 1 is return true end
+        if state[v] == 0 && dir_dfs(adj, v, state) is return true end
+    end
+    state[u] = 2
+    return false
+end
+
+pub fn has_cycle_directed(adj: [[int]]) -> bool is
+    let mut state: [int] = []
+    let mut i: int = 0
+    while i < adj.len() is
+        state.push(0)
+        i += 1
+    end
+    i = 0
+    while i < adj.len() is
+        if state[i] == 0 && dir_dfs(adj, i, state) is return true end
+        i += 1
+    end
+    return false
+end
+
+fn undir_dfs(adj: [[int]], u: int, parent: int, seen: [bool]) -> bool is
+    seen[u] = true
+    let mut skipped: bool = false
+    for v in adj[u] is
+        if v == parent && !skipped is
+            skipped = true
+            continue
+        end
+        if seen[v] is return true end
+        if undir_dfs(adj, v, u, seen) is return true end
+    end
+    return false
+end
+
+pub fn has_cycle_undirected(adj: [[int]]) -> bool is
+    let mut seen: [bool] = []
+    let mut i: int = 0
+    while i < adj.len() is
+        seen.push(false)
+        i += 1
+    end
+    i = 0
+    while i < adj.len() is
+        if !seen[i] && undir_dfs(adj, i, -1, seen) is return true end
+        i += 1
+    end
+    return false
+end
+
+#[test]
+fn test_cycle_directed() is
+    assert_true(has_cycle_directed([[1], [2], [0]]))
+    assert_true(!has_cycle_directed([[1, 2], [3], [3], []]))
+    assert_true(has_cycle_directed([[0]]))
+    assert_true(!has_cycle_directed([]))
+end
+
+#[test]
+fn test_cycle_undirected() is
+    assert_true(has_cycle_undirected([[1, 2], [0, 2], [0, 1]]))
+    assert_true(!has_cycle_undirected([[1], [0, 2], [1]]))
+    assert_true(!has_cycle_undirected([[], []]))
+end

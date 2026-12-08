@@ -1,0 +1,39 @@
+;; Balanced brackets check for ()[]{} using a stack. Other characters are ignored.
+;; Time: O(n). Space: O(n).
+using "2026"
+use "std -> test" from "test"
+
+pub fn is_balanced(s: string) -> bool is
+    let mut stack: [int] = []
+    let mut i: int = 0
+    while i < s.len() is
+        let c: int = byte_at(s, i)
+        if c == 40 || c == 91 || c == 123 is
+            stack.push(c)
+        elsif c == 41 || c == 93 || c == 125 is
+            if stack.len() == 0 is return false end
+            let top: int = stack.pop()
+            let want: int = if c == 41 then 40 else (if c == 93 then 91 else 123)
+            if top != want is return false end
+        end
+        i += 1
+    end
+    return stack.len() == 0
+end
+
+#[test]
+fn test_is_balanced() is
+    assert_true(is_balanced("()"))
+    ;; `{` and `}` start/end string interpolation in H# literals, so they are built from bytes
+    let lb: string = str_from_byte(123)
+    let rb: string = str_from_byte(125)
+    assert_true(is_balanced("()[]" + lb + rb))
+    assert_true(is_balanced(lb + "[()]" + rb))
+    assert_true(is_balanced(""))
+    assert_true(is_balanced("fn main() " + lb + " let a = [1, 2]; " + rb))
+    assert_true(!is_balanced(lb + "[" + rb + "]"))
+    assert_true(!is_balanced("(]"))
+    assert_true(!is_balanced("([)]"))
+    assert_true(!is_balanced("(("))
+    assert_true(!is_balanced(")"))
+end

@@ -1,0 +1,54 @@
+;; Population count: Brian Kernighan's loop and a bit-by-bit loop.
+;; Kernighan runs in O(number of set bits). Defined for non-negative integers.
+using "2026"
+use "std -> test" from "test"
+
+pub fn count_set_bits(n: int) -> int is
+    let mut x: int = n
+    let mut c: int = 0
+    while x > 0 is
+        x = x & (x - 1)
+        c += 1
+    end
+    return c
+end
+
+pub fn count_set_bits_naive(n: int) -> int is
+    let mut x: int = n
+    let mut c: int = 0
+    while x > 0 is
+        c += x & 1
+        x = x >> 1
+    end
+    return c
+end
+
+;; Counts bits for every number 0..n using dp: bits[i] = bits[i >> 1] + (i & 1).
+pub fn counting_bits(n: int) -> [int] is
+    let mut out: [int] = [0]
+    let mut i: int = 1
+    while i <= n is
+        out.push(out[i >> 1] + (i & 1))
+        i += 1
+    end
+    return out
+end
+
+#[test]
+fn test_count_set_bits() is
+    assert_eq(count_set_bits(0), 0)
+    assert_eq(count_set_bits(1), 1)
+    assert_eq(count_set_bits(255), 8)
+    assert_eq(count_set_bits(1023), 10)
+    assert_eq(count_set_bits(0b101010), 3)
+    assert_eq(count_set_bits_naive(255), 8)
+end
+
+#[test]
+fn test_counting_bits() is
+    let b: [int] = counting_bits(8)
+    assert_eq(b.len(), 9)
+    assert_eq(b[5], 2)
+    assert_eq(b[7], 3)
+    assert_eq(b[8], 1)
+end

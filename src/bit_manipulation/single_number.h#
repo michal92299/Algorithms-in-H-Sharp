@@ -1,0 +1,55 @@
+;; Finds the element appearing once when every other element appears twice (XOR trick),
+;; and the missing number in 0..n. Time: O(n). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn single_number(arr: [int]) -> int is
+    let mut x: int = 0
+    for v in arr is x = x ^ v end
+    return x
+end
+
+pub fn missing_number(arr: [int]) -> int is
+    let mut x: int = arr.len()
+    let mut i: int = 0
+    while i < arr.len() is
+        x = x ^ i ^ arr[i]
+        i += 1
+    end
+    return x
+end
+
+;; The two elements appearing once when every other element appears twice.
+pub fn two_single_numbers(arr: [int]) -> [int] is
+    let mut xor_all: int = 0
+    for v in arr is xor_all = xor_all ^ v end
+    let low: int = xor_all & (0 - xor_all)
+    let mut a: int = 0
+    let mut b: int = 0
+    for v in arr is
+        if (v & low) == 0 is a = a ^ v else is b = b ^ v end
+    end
+    if a > b is return [b, a] end
+    return [a, b]
+end
+
+#[test]
+fn test_single_number() is
+    assert_eq(single_number([4, 1, 2, 1, 2]), 4)
+    assert_eq(single_number([7]), 7)
+    assert_eq(single_number([2, 2, 5, 5, 9]), 9)
+end
+
+#[test]
+fn test_missing_number() is
+    assert_eq(missing_number([3, 0, 1]), 2)
+    assert_eq(missing_number([0, 1]), 2)
+    assert_eq(missing_number([9, 6, 4, 2, 3, 5, 7, 0, 1]), 8)
+end
+
+#[test]
+fn test_two_single_numbers() is
+    let r: [int] = two_single_numbers([1, 2, 1, 3, 2, 5])
+    assert_eq(r[0], 3)
+    assert_eq(r[1], 5)
+end

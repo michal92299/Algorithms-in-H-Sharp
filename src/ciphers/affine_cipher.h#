@@ -1,0 +1,70 @@
+;; Affine cipher: E(x) = (a*x + b) mod 26, D(y) = a^-1 * (y - b) mod 26.
+;; `a` must be coprime with 26 (1,3,5,7,9,11,15,17,19,21,23,25), otherwise "" is returned.
+using "2026"
+use "std -> test" from "test"
+
+fn gcd(a: int, b: int) -> int is
+    let mut x: int = a
+    let mut y: int = b
+    while y != 0 is
+        let t: int = x % y
+        x = y
+        y = t
+    end
+    return x
+end
+
+fn inverse_mod26(a: int) -> int is
+    let mut i: int = 1
+    while i < 26 is
+        if (a * i) % 26 == 1 is return i end
+        i += 1
+    end
+    return -1
+end
+
+pub fn affine_encrypt(text: string, a: int, b: int) -> string is
+    if gcd(a, 26) != 1 is return "" end
+    let mut out: string = ""
+    let mut i: int = 0
+    while i < text.len() is
+        let c: int = byte_at(text, i)
+        if c >= 65 && c <= 90 is
+            out = out + str_from_byte(65 + (a * (c - 65) + b) % 26)
+        elsif c >= 97 && c <= 122 is
+            out = out + str_from_byte(97 + (a * (c - 97) + b) % 26)
+        else is
+            out = out + str_from_byte(c)
+        end
+        i += 1
+    end
+    return out
+end
+
+pub fn affine_decrypt(text: string, a: int, b: int) -> string is
+    if gcd(a, 26) != 1 is return "" end
+    let inv: int = inverse_mod26(a)
+    let mut out: string = ""
+    let mut i: int = 0
+    while i < text.len() is
+        let c: int = byte_at(text, i)
+        if c >= 65 && c <= 90 is
+            out = out + str_from_byte(65 + ((inv * (c - 65 - b)) % 26 + 26) % 26)
+        elsif c >= 97 && c <= 122 is
+            out = out + str_from_byte(97 + ((inv * (c - 97 - b)) % 26 + 26) % 26)
+        else is
+            out = out + str_from_byte(c)
+        end
+        i += 1
+    end
+    return out
+end
+
+#[test]
+fn test_affine() is
+    assert_true(affine_encrypt("AFFINE CIPHER", 5, 8) == "IHHWVC SWFRCP")
+    assert_true(affine_decrypt("IHHWVC SWFRCP", 5, 8) == "AFFINE CIPHER")
+    assert_true(affine_decrypt(affine_encrypt("Hello, World", 7, 3), 7, 3) == "Hello, World")
+    assert_true(affine_encrypt("abc", 2, 1) == "")
+    assert_true(affine_decrypt("abc", 13, 1) == "")
+end

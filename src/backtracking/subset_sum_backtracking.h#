@@ -1,0 +1,39 @@
+;; Finds every subset of non-negative numbers that sums to a target (backtracking with pruning).
+;; Subsets are listed in index order. Time: O(2^n). Space: O(n).
+using "2026"
+use "std -> test" from "test"
+
+fn go(nums: [int], idx: int, remaining: int, mut cur: [int], mut out: [[int]]) is
+    if remaining == 0 is
+        let mut copy: [int] = []
+        for x in cur is copy.push(x) end
+        out.push(copy)
+        return
+    end
+    if idx == nums.len() || remaining < 0 is return end
+    cur.push(nums[idx])
+    go(nums, idx + 1, remaining - nums[idx], cur, out)
+    cur.pop()
+    go(nums, idx + 1, remaining, cur, out)
+end
+
+pub fn subsets_with_sum(nums: [int], target: int) -> [[int]] is
+    let mut out: [[int]] = []
+    let mut cur: [int] = []
+    go(nums, 0, target, cur, out)
+    return out
+end
+
+#[test]
+fn test_subsets_with_sum() is
+    let r: [[int]] = subsets_with_sum([3, 34, 4, 12, 5, 2], 9)
+    assert_eq(r.len(), 2)
+    assert_eq(r[0].len(), 3)
+    assert_eq(r[0][0], 3)
+    assert_eq(r[0][1], 4)
+    assert_eq(r[0][2], 2)
+    assert_eq(r[1].len(), 2)
+    assert_eq(r[1][0], 4)
+    assert_eq(r[1][1], 5)
+    assert_eq(subsets_with_sum([1, 2], 10).len(), 0)
+end

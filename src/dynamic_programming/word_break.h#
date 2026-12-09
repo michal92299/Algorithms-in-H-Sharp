@@ -1,0 +1,35 @@
+;; Word break: can the string be segmented into a sequence of dictionary words?
+;; Time: O(n^2 * L) with L the longest dictionary word check. Space: O(n).
+using "2026"
+use "std -> test" from "test"
+
+pub fn word_break(s: string, dict: [string]) -> bool is
+    let n: int = s.len()
+    let mut dp: [bool] = [true]
+    let mut i: int = 1
+    while i <= n is
+        dp.push(false)
+        i += 1
+    end
+    i = 1
+    while i <= n is
+        for w in dict is
+            let l: int = w.len()
+            if l <= i && dp[i - l] && string_slice(s, i - l, i) == w is
+                dp[i] = true
+                break
+            end
+        end
+        i += 1
+    end
+    return dp[n]
+end
+
+#[test]
+fn test_word_break() is
+    assert_true(word_break("leetcode", ["leet", "code"]))
+    assert_true(word_break("applepenapple", ["apple", "pen"]))
+    assert_true(!word_break("catsandog", ["cats", "dog", "sand", "and", "cat"]))
+    assert_true(word_break("", ["a"]))
+    assert_true(!word_break("a", []))
+end

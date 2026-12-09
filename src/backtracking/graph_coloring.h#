@@ -1,0 +1,57 @@
+;; Graph m-colouring by backtracking: can the vertices be coloured with at most m colours so
+;; that no two adjacent vertices share a colour? Input is an adjacency matrix (1 = edge).
+;; Time: O(m^V) worst case.
+using "2026"
+use "std -> test" from "test"
+
+fn safe(g: [[int]], colors: [int], v: int, c: int) -> bool is
+    let mut u: int = 0
+    while u < g.len() is
+        if g[v][u] == 1 && colors[u] == c is return false end
+        u += 1
+    end
+    return true
+end
+
+fn paint(g: [[int]], m: int, v: int, colors: [int]) -> bool is
+    if v == g.len() is return true end
+    let mut c: int = 1
+    while c <= m is
+        if safe(g, colors, v, c) is
+            colors[v] = c
+            if paint(g, m, v + 1, colors) is return true end
+            colors[v] = 0
+        end
+        c += 1
+    end
+    return false
+end
+
+pub fn can_color(g: [[int]], m: int) -> bool is
+    let mut colors: [int] = []
+    for row in g is colors.push(0) end
+    return paint(g, m, 0, colors)
+end
+
+;; Smallest number of colours needed (chromatic number).
+pub fn chromatic_number(g: [[int]]) -> int is
+    if g.len() == 0 is return 0 end
+    let mut m: int = 1
+    while !can_color(g, m) is m += 1 end
+    return m
+end
+
+#[test]
+fn test_graph_coloring() is
+    let g: [[int]] = [[0, 1, 1, 1], [1, 0, 1, 0], [1, 1, 0, 1], [1, 0, 1, 0]]
+    assert_true(can_color(g, 3))
+    assert_true(!can_color(g, 2))
+    assert_eq(chromatic_number(g), 3)
+end
+
+#[test]
+fn test_chromatic_edge_cases() is
+    assert_eq(chromatic_number([]), 0)
+    assert_eq(chromatic_number([[0, 0], [0, 0]]), 1)
+    assert_eq(chromatic_number([[0, 1], [1, 0]]), 2)
+end

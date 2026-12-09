@@ -1,0 +1,39 @@
+;; Power-of-two checks using bit tricks: n & (n - 1) clears the lowest set bit.
+;; Time: O(1). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn is_power_of_two(n: int) -> bool is
+    return n > 0 && (n & (n - 1)) == 0
+end
+
+pub fn is_power_of_four(n: int) -> bool is
+    return is_power_of_two(n) && (n & 0x5555555555555555) != 0
+end
+
+pub fn next_power_of_two(n: int) -> int is
+    if n <= 1 is return 1 end
+    let mut p: int = 1
+    while p < n is p = p << 1 end
+    return p
+end
+
+#[test]
+fn test_is_power_of_two() is
+    assert_true(is_power_of_two(1))
+    assert_true(is_power_of_two(64))
+    assert_true(is_power_of_two(1 << 40))
+    assert_true(!is_power_of_two(0))
+    assert_true(!is_power_of_two(-8))
+    assert_true(!is_power_of_two(6))
+end
+
+#[test]
+fn test_power_of_four_and_next() is
+    assert_true(is_power_of_four(16))
+    assert_true(is_power_of_four(1))
+    assert_true(!is_power_of_four(8))
+    assert_eq(next_power_of_two(5), 8)
+    assert_eq(next_power_of_two(16), 16)
+    assert_eq(next_power_of_two(0), 1)
+end

@@ -1,0 +1,56 @@
+;; Stack (LIFO) backed by a dynamic array. push/pop/peek in O(1) amortised.
+;; pop/peek on an empty stack return `default` supplied by the caller via the *_or variants.
+using "2026"
+use "std -> test" from "test"
+
+pub struct Stack is
+    pub items: [int]
+end
+
+pub fn new_stack() -> Stack is
+    return Stack { items: [] }
+end
+
+impl Stack is
+    pub fn push(mut self, v: int) is
+        self.items.push(v)
+    end
+
+    pub fn len(self) -> int is
+        return self.items.len()
+    end
+
+    pub fn is_empty(self) -> bool is
+        return self.items.len() == 0
+    end
+
+    pub fn peek_or(self, default: int) -> int is
+        if self.items.len() == 0 is return default end
+        return self.items[self.items.len() - 1]
+    end
+
+    pub fn pop_or(mut self, default: int) -> int is
+        let n: int = self.items.len()
+        if n == 0 is return default end
+        let v: int = self.items[n - 1]
+        self.items.pop()
+        return v
+    end
+end
+
+#[test]
+fn test_stack_lifo() is
+    let mut s: Stack = new_stack()
+    assert_true(s.is_empty())
+    s.push(1)
+    s.push(2)
+    s.push(3)
+    assert_eq(s.len(), 3)
+    assert_eq(s.peek_or(-1), 3)
+    assert_eq(s.pop_or(-1), 3)
+    assert_eq(s.pop_or(-1), 2)
+    assert_eq(s.len(), 1)
+    assert_eq(s.pop_or(-1), 1)
+    assert_eq(s.pop_or(-1), -1)
+    assert_true(s.is_empty())
+end

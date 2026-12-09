@@ -1,0 +1,82 @@
+;; Conversion between decimal integers and strings in bases 2..36 (binary, octal, hex, ...).
+;; Time: O(d) for d digits. Negative numbers get a leading '-'. Invalid input returns -1 / "".
+using "2026"
+use "std -> test" from "test"
+
+fn digit_char(d: int) -> string is
+    if d < 10 is return str_from_byte(48 + d) end
+    return str_from_byte(97 + d - 10)
+end
+
+fn digit_value(c: int) -> int is
+    if c >= 48 && c <= 57 is return c - 48 end
+    if c >= 97 && c <= 122 is return c - 97 + 10 end
+    if c >= 65 && c <= 90 is return c - 65 + 10 end
+    return -1
+end
+
+pub fn to_base(n: int, base: int) -> string is
+    if base < 2 || base > 36 is return "" end
+    if n == 0 is return "0" end
+    let neg: bool = n < 0
+    let mut x: int = abs(n)
+    let mut out: string = ""
+    while x > 0 is
+        out = digit_char(x % base) + out
+        x = x / base
+    end
+    if neg is return "-" + out end
+    return out
+end
+
+;; Returns -1 for malformed input (empty string, digit outside the base).
+pub fn from_base(s: string, base: int) -> int is
+    if s.len() == 0 || base < 2 || base > 36 is return -1 end
+    let mut i: int = 0
+    let mut neg: bool = false
+    if byte_at(s, 0) == 45 is
+        neg = true
+        i = 1
+        if s.len() == 1 is return -1 end
+    end
+    let mut r: int = 0
+    while i < s.len() is
+        let d: int = digit_value(byte_at(s, i))
+        if d < 0 || d >= base is return -1 end
+        r = r * base + d
+        i += 1
+    end
+    if neg is return 0 - r end
+    return r
+end
+
+pub fn decimal_to_binary(n: int) -> string is return to_base(n, 2) end
+pub fn decimal_to_octal(n: int) -> string is return to_base(n, 8) end
+pub fn decimal_to_hex(n: int) -> string is return to_base(n, 16) end
+pub fn binary_to_decimal(s: string) -> int is return from_base(s, 2) end
+pub fn octal_to_decimal(s: string) -> int is return from_base(s, 8) end
+pub fn hex_to_decimal(s: string) -> int is return from_base(s, 16) end
+
+#[test]
+fn test_to_base() is
+    assert_true(decimal_to_binary(10) == "1010")
+    assert_true(decimal_to_binary(0) == "0")
+    assert_true(decimal_to_binary(-5) == "-101")
+    assert_true(decimal_to_octal(64) == "100")
+    assert_true(decimal_to_hex(255) == "ff")
+    assert_true(decimal_to_hex(3735928559) == "deadbeef")
+    assert_true(to_base(35, 36) == "z")
+    assert_true(to_base(5, 1) == "")
+end
+
+#[test]
+fn test_from_base() is
+    assert_eq(binary_to_decimal("1010"), 10)
+    assert_eq(octal_to_decimal("777"), 511)
+    assert_eq(hex_to_decimal("FF"), 255)
+    assert_eq(hex_to_decimal("deadbeef"), 3735928559)
+    assert_eq(from_base("-101", 2), -5)
+    assert_eq(from_base("12", 2), -1)
+    assert_eq(from_base("", 10), -1)
+    assert_eq(from_base("-", 10), -1)
+end

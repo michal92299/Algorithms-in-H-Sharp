@@ -1,0 +1,64 @@
+;; All permutations of an array of distinct (or repeated) values via backtracking with swaps.
+;; Lexicographic order is preserved for the sorted-input case by using an used[] mask.
+;; Time: O(n * n!). Space: O(n) recursion + output.
+using "2026"
+use "std -> test" from "test"
+
+fn build(a: [int], used: [bool], mut cur: [int], mut out: [[int]]) is
+    if cur.len() == a.len() is
+        let mut copy: [int] = []
+        for x in cur is copy.push(x) end
+        out.push(copy)
+        return
+    end
+    let mut i: int = 0
+    while i < a.len() is
+        if !used[i] is
+            used[i] = true
+            cur.push(a[i])
+            build(a, used, cur, out)
+            cur.pop()
+            used[i] = false
+        end
+        i += 1
+    end
+end
+
+pub fn permutations(a: [int]) -> [[int]] is
+    let mut used: [bool] = []
+    for x in a is used.push(false) end
+    let mut out: [[int]] = []
+    let mut cur: [int] = []
+    build(a, used, cur, out)
+    return out
+end
+
+pub fn factorial(n: int) -> int is
+    let mut r: int = 1
+    let mut i: int = 2
+    while i <= n is
+        r *= i
+        i += 1
+    end
+    return r
+end
+
+#[test]
+fn test_permutations_three() is
+    let p: [[int]] = permutations([1, 2, 3])
+    assert_eq(p.len(), 6)
+    assert_eq(p[0][0], 1)
+    assert_eq(p[0][1], 2)
+    assert_eq(p[0][2], 3)
+    assert_eq(p[5][0], 3)
+    assert_eq(p[5][1], 2)
+    assert_eq(p[5][2], 1)
+end
+
+#[test]
+fn test_permutations_counts() is
+    assert_eq(permutations([]).len(), 1)
+    assert_eq(permutations([7]).len(), 1)
+    assert_eq(permutations([1, 2, 3, 4]).len(), factorial(4))
+    assert_eq(permutations([1, 2, 3, 4, 5]).len(), 120)
+end

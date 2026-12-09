@@ -1,0 +1,70 @@
+;; Roman numerals <-> integers for 1..3999.
+;; Time: O(1) bounded. Invalid input yields "" / -1.
+using "2026"
+use "std -> test" from "test"
+
+pub fn int_to_roman(n: int) -> string is
+    if n < 1 || n > 3999 is return "" end
+    let values: [int] = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1]
+    let symbols: [string] = ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]
+    let mut x: int = n
+    let mut out: string = ""
+    let mut i: int = 0
+    while i < values.len() is
+        while x >= values[i] is
+            out = out + symbols[i]
+            x -= values[i]
+        end
+        i += 1
+    end
+    return out
+end
+
+fn value_of(c: int) -> int is
+    if c == 73 is return 1 end
+    if c == 86 is return 5 end
+    if c == 88 is return 10 end
+    if c == 76 is return 50 end
+    if c == 67 is return 100 end
+    if c == 68 is return 500 end
+    if c == 77 is return 1000 end
+    return -1
+end
+
+pub fn roman_to_int(s: string) -> int is
+    if s.len() == 0 is return -1 end
+    let mut total: int = 0
+    let mut i: int = 0
+    while i < s.len() is
+        let v: int = value_of(byte_at(s, i))
+        if v < 0 is return -1 end
+        if i + 1 < s.len() && v < value_of(byte_at(s, i + 1)) is
+            total -= v
+        else is
+            total += v
+        end
+        i += 1
+    end
+    return total
+end
+
+#[test]
+fn test_int_to_roman() is
+    assert_true(int_to_roman(1) == "I")
+    assert_true(int_to_roman(4) == "IV")
+    assert_true(int_to_roman(58) == "LVIII")
+    assert_true(int_to_roman(1994) == "MCMXCIV")
+    assert_true(int_to_roman(3999) == "MMMCMXCIX")
+    assert_true(int_to_roman(0) == "")
+    assert_true(int_to_roman(4000) == "")
+end
+
+#[test]
+fn test_roman_to_int() is
+    assert_eq(roman_to_int("III"), 3)
+    assert_eq(roman_to_int("IX"), 9)
+    assert_eq(roman_to_int("MCMXCIV"), 1994)
+    assert_eq(roman_to_int("ABC"), -1)
+    assert_eq(roman_to_int(""), -1)
+    assert_eq(roman_to_int(int_to_roman(2024)), 2024)
+end

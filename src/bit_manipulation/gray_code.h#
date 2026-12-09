@@ -1,0 +1,46 @@
+;; Reflected binary Gray code: consecutive values differ in exactly one bit.
+;; to_gray(n) = n ^ (n >> 1); from_gray undoes it. Time: O(bits). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn to_gray(n: int) -> int is
+    return n ^ (n >> 1)
+end
+
+pub fn from_gray(g: int) -> int is
+    let mut n: int = g
+    let mut shift: int = 1
+    while (g >> shift) > 0 is
+        n = n ^ (g >> shift)
+        shift += 1
+    end
+    return n
+end
+
+pub fn gray_sequence(bits: int) -> [int] is
+    let mut out: [int] = []
+    let mut i: int = 0
+    while i < (1 << bits) is
+        out.push(to_gray(i))
+        i += 1
+    end
+    return out
+end
+
+#[test]
+fn test_gray_code() is
+    assert_eq(to_gray(0), 0)
+    assert_eq(to_gray(1), 1)
+    assert_eq(to_gray(2), 3)
+    assert_eq(to_gray(3), 2)
+    assert_eq(to_gray(7), 4)
+    assert_eq(from_gray(to_gray(12345)), 12345)
+end
+
+#[test]
+fn test_gray_sequence() is
+    let s: [int] = gray_sequence(3)
+    assert_eq(s.len(), 8)
+    assert_eq(s[2], 3)
+    assert_eq(s[7], 4)
+end

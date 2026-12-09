@@ -1,0 +1,49 @@
+;; Polybius square cipher (5x5, I and J share a cell). Letters map to two digits "rc".
+;; Non-letters are dropped when encrypting; decrypt expects pairs of digits 1..5.
+using "2026"
+use "std -> test" from "test"
+
+fn grid() -> string is return "abcdefghiklmnopqrstuvwxyz" end
+
+pub fn polybius_encrypt(text: string) -> string is
+    let g: string = grid()
+    let mut out: string = ""
+    let mut i: int = 0
+    while i < text.len() is
+        let mut c: int = byte_at(text, i)
+        if c >= 65 && c <= 90 is c = c + 32 end
+        if c == 106 is c = 105 end
+        if c >= 97 && c <= 122 is
+            let mut pos: int = 0
+            while byte_at(g, pos) != c is pos += 1 end
+            out = out + to_string(pos / 5 + 1) + to_string(pos % 5 + 1)
+        end
+        i += 1
+    end
+    return out
+end
+
+pub fn polybius_decrypt(code: string) -> string is
+    if code.len() % 2 != 0 is return "" end
+    let g: string = grid()
+    let mut out: string = ""
+    let mut i: int = 0
+    while i < code.len() is
+        let r: int = byte_at(code, i) - 48
+        let c: int = byte_at(code, i + 1) - 48
+        if r < 1 || r > 5 || c < 1 || c > 5 is return "" end
+        out = out + str_from_byte(byte_at(g, (r - 1) * 5 + (c - 1)))
+        i += 2
+    end
+    return out
+end
+
+#[test]
+fn test_polybius() is
+    assert_true(polybius_encrypt("hello") == "2315313134")
+    assert_true(polybius_decrypt("2315313134") == "hello")
+    assert_true(polybius_encrypt("Jazz") == polybius_encrypt("iazz"))
+    assert_true(polybius_encrypt("a b!") == "1112")
+    assert_true(polybius_decrypt("1") == "")
+    assert_true(polybius_decrypt("69") == "")
+end

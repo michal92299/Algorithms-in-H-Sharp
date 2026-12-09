@@ -1,0 +1,78 @@
+;; Fenwick tree (binary indexed tree): point update and prefix/range sums in O(log n).
+;; Indices are 0-based in the public API.
+using "2026"
+use "std -> test" from "test"
+
+pub struct Fenwick is
+    pub tree: [int]
+    pub n: int
+end
+
+pub fn new_fenwick(n: int) -> Fenwick is
+    let mut t: [int] = []
+    let mut i: int = 0
+    while i <= n is
+        t.push(0)
+        i += 1
+    end
+    return Fenwick { tree: t, n: n }
+end
+
+pub fn fenwick_from(values: [int]) -> Fenwick is
+    let mut f: Fenwick = new_fenwick(values.len())
+    let mut i: int = 0
+    while i < values.len() is
+        f.add(i, values[i])
+        i += 1
+    end
+    return f
+end
+
+impl Fenwick is
+    ;; Adds `delta` to element i.
+    pub fn add(mut self, idx: int, delta: int) is
+        let mut i: int = idx + 1
+        while i <= self.n is
+            self.tree[i] = self.tree[i] + delta
+            i += i & (0 - i)
+        end
+    end
+
+    ;; Sum of elements [0, idx].
+    pub fn prefix_sum(self, idx: int) -> int is
+        let mut i: int = idx + 1
+        let mut s: int = 0
+        while i > 0 is
+            s += self.tree[i]
+            i -= i & (0 - i)
+        end
+        return s
+    end
+
+    ;; Sum of elements [l, r].
+    pub fn range_sum(self, l: int, r: int) -> int is
+        if l == 0 is return self.prefix_sum(r) end
+        return self.prefix_sum(r) - self.prefix_sum(l - 1)
+    end
+end
+
+#[test]
+fn test_fenwick_prefix_range() is
+    let f: Fenwick = fenwick_from([3, 2, -1, 6, 5, 4, -3, 3, 7, 2, 3])
+    assert_eq(f.prefix_sum(0), 3)
+    assert_eq(f.prefix_sum(3), 10)
+    assert_eq(f.prefix_sum(10), 31)
+    assert_eq(f.range_sum(2, 5), 14)
+    assert_eq(f.range_sum(0, 10), 31)
+    assert_eq(f.range_sum(6, 6), -3)
+end
+
+#[test]
+fn test_fenwick_update() is
+    let mut f: Fenwick = fenwick_from([1, 1, 1, 1])
+    f.add(2, 9)
+    assert_eq(f.prefix_sum(3), 13)
+    assert_eq(f.range_sum(2, 2), 10)
+    f.add(0, -1)
+    assert_eq(f.range_sum(0, 1), 1)
+end

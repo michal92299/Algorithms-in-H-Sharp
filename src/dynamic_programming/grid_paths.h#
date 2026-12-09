@@ -1,0 +1,69 @@
+;; Grid DP: number of unique paths (right/down) and minimum-cost path through a weighted grid.
+;; Time: O(rows * cols). Space: O(cols).
+using "2026"
+use "std -> test" from "test"
+
+pub fn unique_paths(rows: int, cols: int) -> int is
+    let mut dp: [int] = []
+    let mut c: int = 0
+    while c < cols is
+        dp.push(1)
+        c += 1
+    end
+    let mut r: int = 1
+    while r < rows is
+        c = 1
+        while c < cols is
+            dp[c] = dp[c] + dp[c - 1]
+            c += 1
+        end
+        r += 1
+    end
+    return dp[cols - 1]
+end
+
+pub fn min_path_sum(grid: [[int]]) -> int is
+    let rows: int = grid.len()
+    let cols: int = grid[0].len()
+    let mut dp: [int] = []
+    let mut c: int = 0
+    while c < cols is
+        dp.push(0)
+        c += 1
+    end
+    let mut r: int = 0
+    while r < rows is
+        c = 0
+        while c < cols is
+            if r == 0 && c == 0 is
+                dp[c] = grid[0][0]
+            elsif r == 0 is
+                dp[c] = dp[c - 1] + grid[r][c]
+            elsif c == 0 is
+                dp[c] = dp[c] + grid[r][c]
+            else is
+                let up: int = dp[c]
+                let left: int = dp[c - 1]
+                dp[c] = (if up < left then up else left) + grid[r][c]
+            end
+            c += 1
+        end
+        r += 1
+    end
+    return dp[cols - 1]
+end
+
+#[test]
+fn test_unique_paths() is
+    assert_eq(unique_paths(3, 7), 28)
+    assert_eq(unique_paths(3, 2), 3)
+    assert_eq(unique_paths(1, 5), 1)
+    assert_eq(unique_paths(10, 10), 48620)
+end
+
+#[test]
+fn test_min_path_sum() is
+    assert_eq(min_path_sum([[1, 3, 1], [1, 5, 1], [4, 2, 1]]), 7)
+    assert_eq(min_path_sum([[1, 2, 3], [4, 5, 6]]), 12)
+    assert_eq(min_path_sum([[5]]), 5)
+end

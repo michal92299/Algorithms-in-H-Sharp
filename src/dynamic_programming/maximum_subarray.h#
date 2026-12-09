@@ -1,0 +1,55 @@
+;; Maximum subarray sum (Kadane's algorithm) and maximum product subarray.
+;; Time: O(n). Space: O(1). Requires a non-empty array.
+using "2026"
+use "std -> test" from "test"
+
+pub fn max_subarray_sum(a: [int]) -> int is
+    let mut best: int = a[0]
+    let mut cur: int = a[0]
+    let mut i: int = 1
+    while i < a.len() is
+        if cur + a[i] > a[i] is cur = cur + a[i] else is cur = a[i] end
+        if cur > best is best = cur end
+        i += 1
+    end
+    return best
+end
+
+pub fn max_product_subarray(a: [int]) -> int is
+    let mut best: int = a[0]
+    let mut hi: int = a[0]
+    let mut lo: int = a[0]
+    let mut i: int = 1
+    while i < a.len() is
+        let x: int = a[i]
+        let c1: int = hi * x
+        let c2: int = lo * x
+        let mut nh: int = x
+        let mut nl: int = x
+        if c1 > nh is nh = c1 end
+        if c2 > nh is nh = c2 end
+        if c1 < nl is nl = c1 end
+        if c2 < nl is nl = c2 end
+        hi = nh
+        lo = nl
+        if hi > best is best = hi end
+        i += 1
+    end
+    return best
+end
+
+#[test]
+fn test_max_subarray_sum() is
+    assert_eq(max_subarray_sum([-2, 1, -3, 4, -1, 2, 1, -5, 4]), 6)
+    assert_eq(max_subarray_sum([1]), 1)
+    assert_eq(max_subarray_sum([-3, -1, -2]), -1)
+    assert_eq(max_subarray_sum([5, 4, -1, 7, 8]), 23)
+end
+
+#[test]
+fn test_max_product_subarray() is
+    assert_eq(max_product_subarray([2, 3, -2, 4]), 6)
+    assert_eq(max_product_subarray([-2, 0, -1]), 0)
+    assert_eq(max_product_subarray([-2, 3, -4]), 24)
+    assert_eq(max_product_subarray([-5]), -5)
+end

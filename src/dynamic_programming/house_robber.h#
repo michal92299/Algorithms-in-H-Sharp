@@ -1,0 +1,48 @@
+;; House robber: maximum sum of non-adjacent elements (linear street) and on a circular street.
+;; Time: O(n). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+fn rob_range(a: [int], lo: int, hi: int) -> int is
+    let mut prev: int = 0
+    let mut cur: int = 0
+    let mut i: int = lo
+    while i <= hi is
+        let t: int = if cur > prev + a[i] then cur else prev + a[i]
+        prev = cur
+        cur = t
+        i += 1
+    end
+    return cur
+end
+
+pub fn rob(a: [int]) -> int is
+    if a.len() == 0 is return 0 end
+    return rob_range(a, 0, a.len() - 1)
+end
+
+pub fn rob_circular(a: [int]) -> int is
+    let n: int = a.len()
+    if n == 0 is return 0 end
+    if n == 1 is return a[0] end
+    let x: int = rob_range(a, 0, n - 2)
+    let y: int = rob_range(a, 1, n - 1)
+    return if x > y then x else y
+end
+
+#[test]
+fn test_rob() is
+    assert_eq(rob([1, 2, 3, 1]), 4)
+    assert_eq(rob([2, 7, 9, 3, 1]), 12)
+    assert_eq(rob([]), 0)
+    assert_eq(rob([5]), 5)
+    assert_eq(rob([2, 1, 1, 2]), 4)
+end
+
+#[test]
+fn test_rob_circular() is
+    assert_eq(rob_circular([2, 3, 2]), 3)
+    assert_eq(rob_circular([1, 2, 3, 1]), 4)
+    assert_eq(rob_circular([1]), 1)
+    assert_eq(rob_circular([]), 0)
+end

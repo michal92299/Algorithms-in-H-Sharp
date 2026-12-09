@@ -1,0 +1,54 @@
+;; Interest and present-value formulas (f64): simple interest, compound interest (n periods
+;; per year, integer years) and present value of a future amount. Time: O(log years).
+using "2026"
+use "std -> test" from "test"
+
+fn pow_f(base: f64, exp: int) -> f64 is
+    let mut result: f64 = 1.0
+    let mut b: f64 = base
+    let mut e: int = exp
+    while e > 0 is
+        if e % 2 == 1 is result *= b end
+        b *= b
+        e = e / 2
+    end
+    return result
+end
+
+pub fn simple_interest(principal: f64, rate: f64, years: f64) -> f64 is
+    return principal * rate * years
+end
+
+;; Final amount after compounding `periods_per_year` times each year for `years` years.
+pub fn compound_amount(principal: f64, rate: f64, periods_per_year: int, years: int) -> f64 is
+    return principal * pow_f(1.0 + rate / (periods_per_year as f64), periods_per_year * years)
+end
+
+pub fn present_value(future: f64, rate: f64, years: int) -> f64 is
+    return future / pow_f(1.0 + rate, years)
+end
+
+fn near(a: f64, b: f64, tol: f64) -> bool is
+    let d: f64 = a - b
+    if d < 0.0 is return (0.0 - d) < tol end
+    return d < tol
+end
+
+#[test]
+fn test_simple_interest() is
+    assert_true(near(simple_interest(1000.0, 0.05, 3.0), 150.0, 0.000001))
+    assert_true(near(simple_interest(0.0, 0.05, 3.0), 0.0, 0.000001))
+end
+
+#[test]
+fn test_compound_amount() is
+    assert_true(near(compound_amount(1000.0, 0.05, 1, 10), 1628.894627, 0.001))
+    assert_true(near(compound_amount(1000.0, 0.05, 12, 10), 1647.009498, 0.001))
+    assert_true(near(compound_amount(500.0, 0.1, 4, 0), 500.0, 0.000001))
+end
+
+#[test]
+fn test_present_value() is
+    assert_true(near(present_value(1628.894627, 0.05, 10), 1000.0, 0.001))
+    assert_true(near(present_value(100.0, 0.0, 5), 100.0, 0.000001))
+end

@@ -1,0 +1,70 @@
+;; LZ77 compression into (offset, length, next_byte) triples with a sliding window.
+;; Each triple is encoded as three ints. Time: O(n * window). Decoding is exact.
+using "2026"
+use "std -> test" from "test"
+
+pub fn lz77_compress(s: string, window: int) -> [int] is
+    let n: int = s.len()
+    let mut out: [int] = []
+    let mut i: int = 0
+    while i < n is
+        let mut best_len: int = 0
+        let mut best_off: int = 0
+        let mut start: int = i - window
+        if start < 0 is start = 0 end
+        let mut j: int = start
+        while j < i is
+            let mut l: int = 0
+            while i + l < n - 1 && byte_at(s, j + l) == byte_at(s, i + l) is l += 1 end
+            if l > best_len is
+                best_len = l
+                best_off = i - j
+            end
+            j += 1
+        end
+        out.push(best_off)
+        out.push(best_len)
+        out.push(byte_at(s, i + best_len))
+        i += best_len + 1
+    end
+    return out
+end
+
+pub fn lz77_decompress(triples: [int]) -> string is
+    let mut buf: [int] = []
+    let mut k: int = 0
+    while k + 2 < triples.len() + 0 is
+        let off: int = triples[k]
+        let len: int = triples[k + 1]
+        let next: int = triples[k + 2]
+        let start: int = buf.len() - off
+        let mut m: int = 0
+        while m < len is
+            buf.push(buf[start + m])
+            m += 1
+        end
+        buf.push(next)
+        k += 3
+    end
+    let mut out: string = ""
+    for b in buf is out = out + str_from_byte(b) end
+    return out
+end
+
+#[test]
+fn test_lz77_roundtrip() is
+    let words: [string] = ["", "a", "abcabcabc", "aaaaaaaa", "abracadabra abracadabra", "hello, world"]
+    for w in words is
+        assert_true(lz77_decompress(lz77_compress(w, 16)) == w)
+    end
+end
+
+#[test]
+fn test_lz77_compresses_repeats() is
+    let t: [int] = lz77_compress("abababab", 16)
+    assert_true(t.len() < 3 * 8)
+    assert_eq(t[0], 0)
+    assert_eq(t[1], 0)
+    assert_eq(t[2], 97)
+    assert_eq(t[3], 0)
+end

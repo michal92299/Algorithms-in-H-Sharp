@@ -1,0 +1,42 @@
+;; Rat in a maze: count the paths from the top-left to the bottom-right moving right/down/left/up
+;; through open cells (1 = open, 0 = blocked) without revisiting a cell. Backtracking.
+using "2026"
+use "std -> test" from "test"
+
+fn walk(m: [[int]], r: int, c: int, seen: [[bool]]) -> int is
+    let n: int = m.len()
+    if r < 0 || c < 0 || r >= n || c >= n is return 0 end
+    if m[r][c] == 0 || seen[r][c] is return 0 end
+    if r == n - 1 && c == n - 1 is return 1 end
+    seen[r][c] = true
+    let total: int = walk(m, r + 1, c, seen) + walk(m, r, c + 1, seen) + walk(m, r - 1, c, seen) + walk(m, r, c - 1, seen)
+    seen[r][c] = false
+    return total
+end
+
+pub fn count_maze_paths(m: [[int]]) -> int is
+    let n: int = m.len()
+    if n == 0 is return 0 end
+    let mut seen: [[bool]] = []
+    let mut i: int = 0
+    while i < n is
+        let mut row: [bool] = []
+        let mut j: int = 0
+        while j < n is
+            row.push(false)
+            j += 1
+        end
+        seen.push(row)
+        i += 1
+    end
+    return walk(m, 0, 0, seen)
+end
+
+#[test]
+fn test_rat_in_maze() is
+    assert_eq(count_maze_paths([[1, 0, 0, 0], [1, 1, 0, 1], [0, 1, 0, 0], [1, 1, 1, 1]]), 1)
+    assert_eq(count_maze_paths([[1, 1], [1, 1]]), 2)
+    assert_eq(count_maze_paths([[1, 0], [0, 1]]), 0)
+    assert_eq(count_maze_paths([[1]]), 1)
+    assert_eq(count_maze_paths([]), 0)
+end

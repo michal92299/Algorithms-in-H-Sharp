@@ -1,0 +1,39 @@
+;; Largest power of two <= n, plus trailing-zero count (index of lowest set bit).
+;; Time: O(log n). Space: O(1).
+using "2026"
+use "std -> test" from "test"
+
+pub fn previous_power_of_two(n: int) -> int is
+    if n <= 0 is return 0 end
+    let mut p: int = 1
+    while (p << 1) <= n is p = p << 1 end
+    return p
+end
+
+pub fn count_trailing_zeros(n: int) -> int is
+    if n == 0 is return 64 end
+    let mut x: int = n
+    let mut c: int = 0
+    while (x & 1) == 0 is
+        x = x >> 1
+        c += 1
+    end
+    return c
+end
+
+#[test]
+fn test_previous_power_of_two() is
+    assert_eq(previous_power_of_two(0), 0)
+    assert_eq(previous_power_of_two(1), 1)
+    assert_eq(previous_power_of_two(10), 8)
+    assert_eq(previous_power_of_two(16), 16)
+    assert_eq(previous_power_of_two(1000), 512)
+end
+
+#[test]
+fn test_count_trailing_zeros() is
+    assert_eq(count_trailing_zeros(8), 3)
+    assert_eq(count_trailing_zeros(12), 2)
+    assert_eq(count_trailing_zeros(1), 0)
+    assert_eq(count_trailing_zeros(0), 64)
+end

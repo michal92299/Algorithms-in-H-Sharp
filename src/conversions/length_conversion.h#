@@ -1,0 +1,39 @@
+;; Length unit conversion through metres. Units: m, km, cm, mm, in, ft, yd, mi.
+;; Unknown units return -1.0. Time: O(1).
+using "2026"
+use "std -> test" from "test"
+
+fn to_metres_factor(unit: string) -> f64 is
+    if unit == "m" is return 1.0 end
+    if unit == "km" is return 1000.0 end
+    if unit == "cm" is return 0.01 end
+    if unit == "mm" is return 0.001 end
+    if unit == "in" is return 0.0254 end
+    if unit == "ft" is return 0.3048 end
+    if unit == "yd" is return 0.9144 end
+    if unit == "mi" is return 1609.344 end
+    return 0.0 - 1.0
+end
+
+pub fn convert_length(value: f64, from_unit: string, to_unit: string) -> f64 is
+    let a: f64 = to_metres_factor(from_unit)
+    let b: f64 = to_metres_factor(to_unit)
+    if a < 0.0 || b < 0.0 is return 0.0 - 1.0 end
+    return value * a / b
+end
+
+fn near(a: f64, b: f64) -> bool is
+    let d: f64 = a - b
+    if d < 0.0 is return (0.0 - d) < 0.0001 end
+    return d < 0.0001
+end
+
+#[test]
+fn test_convert_length() is
+    assert_true(near(convert_length(1.0, "km", "m"), 1000.0))
+    assert_true(near(convert_length(1.0, "mi", "km"), 1.609344))
+    assert_true(near(convert_length(12.0, "in", "ft"), 1.0))
+    assert_true(near(convert_length(100.0, "cm", "m"), 1.0))
+    assert_true(near(convert_length(3.0, "ft", "yd"), 1.0))
+    assert_true(near(convert_length(1.0, "parsec", "m"), -1.0))
+end

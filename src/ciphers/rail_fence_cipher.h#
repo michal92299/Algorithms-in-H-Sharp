@@ -1,0 +1,80 @@
+;; Rail fence (zig-zag) transposition cipher with `rails` rails.
+;; Time: O(n * rails). Space: O(n).
+using "2026"
+use "std -> test" from "test"
+
+;; The rail index of every position in a zig-zag of the given length.
+fn rail_pattern(n: int, rails: int) -> [int] is
+    let mut out: [int] = []
+    let mut r: int = 0
+    let mut dir: int = 1
+    let mut i: int = 0
+    while i < n is
+        out.push(r)
+        if rails > 1 is
+            if r == 0 is dir = 1 end
+            if r == rails - 1 is dir = -1 end
+            r += dir
+        end
+        i += 1
+    end
+    return out
+end
+
+pub fn rail_fence_encrypt(text: string, rails: int) -> string is
+    if rails < 1 is return "" end
+    let pat: [int] = rail_pattern(text.len(), rails)
+    let mut out: string = ""
+    let mut r: int = 0
+    while r < rails is
+        let mut i: int = 0
+        while i < text.len() is
+            if pat[i] == r is out = out + str_from_byte(byte_at(text, i)) end
+            i += 1
+        end
+        r += 1
+    end
+    return out
+end
+
+pub fn rail_fence_decrypt(text: string, rails: int) -> string is
+    if rails < 1 is return "" end
+    let n: int = text.len()
+    let pat: [int] = rail_pattern(n, rails)
+    let mut chars: [int] = []
+    let mut i: int = 0
+    while i < n is
+        chars.push(0)
+        i += 1
+    end
+    let mut k: int = 0
+    let mut r: int = 0
+    while r < rails is
+        i = 0
+        while i < n is
+            if pat[i] == r is
+                chars[i] = byte_at(text, k)
+                k += 1
+            end
+            i += 1
+        end
+        r += 1
+    end
+    let mut out: string = ""
+    i = 0
+    while i < n is
+        out = out + str_from_byte(chars[i])
+        i += 1
+    end
+    return out
+end
+
+#[test]
+fn test_rail_fence() is
+    assert_true(rail_fence_encrypt("WEAREDISCOVEREDFLEEATONCE", 3) == "WECRLTEERDSOEEFEAOCAIVDEN")
+    assert_true(rail_fence_decrypt("WECRLTEERDSOEEFEAOCAIVDEN", 3) == "WEAREDISCOVEREDFLEEATONCE")
+    assert_true(rail_fence_encrypt("HELLO", 1) == "HELLO")
+    assert_true(rail_fence_encrypt("abcdef", 2) == "acebdf")
+    assert_true(rail_fence_decrypt(rail_fence_encrypt("round trip", 4), 4) == "round trip")
+    assert_true(rail_fence_encrypt("x", 0) == "")
+end

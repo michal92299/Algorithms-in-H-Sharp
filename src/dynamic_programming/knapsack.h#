@@ -1,0 +1,60 @@
+;; 0/1 knapsack (each item at most once) and unbounded knapsack (items reusable).
+;; Time: O(n * capacity). Space: O(capacity).
+using "2026"
+use "std -> test" from "test"
+
+pub fn knapsack_01(weights: [int], values: [int], capacity: int) -> int is
+    let mut dp: [int] = []
+    let mut w: int = 0
+    while w <= capacity is
+        dp.push(0)
+        w += 1
+    end
+    let mut i: int = 0
+    while i < weights.len() is
+        w = capacity
+        while w >= weights[i] is
+            let cand: int = dp[w - weights[i]] + values[i]
+            if cand > dp[w] is dp[w] = cand end
+            w -= 1
+        end
+        i += 1
+    end
+    return dp[capacity]
+end
+
+pub fn knapsack_unbounded(weights: [int], values: [int], capacity: int) -> int is
+    let mut dp: [int] = []
+    let mut w: int = 0
+    while w <= capacity is
+        dp.push(0)
+        w += 1
+    end
+    w = 1
+    while w <= capacity is
+        let mut i: int = 0
+        while i < weights.len() is
+            if weights[i] <= w && dp[w - weights[i]] + values[i] > dp[w] is
+                dp[w] = dp[w - weights[i]] + values[i]
+            end
+            i += 1
+        end
+        w += 1
+    end
+    return dp[capacity]
+end
+
+#[test]
+fn test_knapsack_01() is
+    assert_eq(knapsack_01([1, 3, 4, 5], [1, 4, 5, 7], 7), 9)
+    assert_eq(knapsack_01([10, 20, 30], [60, 100, 120], 50), 220)
+    assert_eq(knapsack_01([5], [10], 4), 0)
+    assert_eq(knapsack_01([], [], 10), 0)
+end
+
+#[test]
+fn test_knapsack_unbounded() is
+    assert_eq(knapsack_unbounded([1, 3, 4, 5], [10, 40, 50, 70], 8), 110)
+    assert_eq(knapsack_unbounded([5, 10, 15], [10, 30, 20], 100), 300)
+    assert_eq(knapsack_unbounded([4], [7], 3), 0)
+end

@@ -1,0 +1,30 @@
+;; Temperature conversions between Celsius, Fahrenheit, Kelvin and Rankine.
+;; Time: O(1). Uses f64; compare results with a tolerance.
+using "2026"
+use "std -> test" from "test"
+
+pub fn celsius_to_fahrenheit(c: f64) -> f64 is return c * 9.0 / 5.0 + 32.0 end
+pub fn fahrenheit_to_celsius(f: f64) -> f64 is return (f - 32.0) * 5.0 / 9.0 end
+pub fn celsius_to_kelvin(c: f64) -> f64 is return c + 273.15 end
+pub fn kelvin_to_celsius(k: f64) -> f64 is return k - 273.15 end
+pub fn fahrenheit_to_kelvin(f: f64) -> f64 is return celsius_to_kelvin(fahrenheit_to_celsius(f)) end
+pub fn kelvin_to_fahrenheit(k: f64) -> f64 is return celsius_to_fahrenheit(kelvin_to_celsius(k)) end
+pub fn celsius_to_rankine(c: f64) -> f64 is return (c + 273.15) * 9.0 / 5.0 end
+
+fn near(a: f64, b: f64) -> bool is
+    let d: f64 = a - b
+    if d < 0.0 is return (0.0 - d) < 0.0001 end
+    return d < 0.0001
+end
+
+#[test]
+fn test_temperature() is
+    assert_true(near(celsius_to_fahrenheit(100.0), 212.0))
+    assert_true(near(celsius_to_fahrenheit(-40.0), -40.0))
+    assert_true(near(fahrenheit_to_celsius(32.0), 0.0))
+    assert_true(near(celsius_to_kelvin(0.0), 273.15))
+    assert_true(near(kelvin_to_celsius(373.15), 100.0))
+    assert_true(near(fahrenheit_to_kelvin(212.0), 373.15))
+    assert_true(near(kelvin_to_fahrenheit(273.15), 32.0))
+    assert_true(near(celsius_to_rankine(0.0), 491.67))
+end

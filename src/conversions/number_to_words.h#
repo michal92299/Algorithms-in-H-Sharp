@@ -1,0 +1,69 @@
+;; Converts integers 0..999,999,999,999 to English words ("one hundred twenty-three").
+;; Time: O(digits). Negative numbers are prefixed with "minus".
+using "2026"
+use "std -> test" from "test"
+
+fn below_twenty(n: int) -> string is
+    let w: [string] = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+    return w[n]
+end
+
+fn tens_word(n: int) -> string is
+    let w: [string] = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+    return w[n]
+end
+
+;; 1..999 as words
+fn chunk(n: int) -> string is
+    let mut out: string = ""
+    let mut x: int = n
+    if x >= 100 is
+        out = below_twenty(x / 100) + " hundred"
+        x = x % 100
+        if x > 0 is out = out + " " end
+    end
+    if x >= 20 is
+        out = out + tens_word(x / 10)
+        if x % 10 > 0 is out = out + "-" + below_twenty(x % 10) end
+    elsif x > 0 is
+        out = out + below_twenty(x)
+    end
+    return out
+end
+
+pub fn number_to_words(n: int) -> string is
+    if n == 0 is return "zero" end
+    if n < 0 is return "minus " + number_to_words(0 - n) end
+    if n > 999999999999 is return "" end
+    let names: [string] = ["", " thousand", " million", " billion"]
+    let mut parts: [string] = []
+    let mut x: int = n
+    let mut i: int = 0
+    while x > 0 is
+        let c: int = x % 1000
+        if c > 0 is parts.push(chunk(c) + names[i]) end
+        x = x / 1000
+        i += 1
+    end
+    let mut out: string = ""
+    let mut j: int = parts.len() - 1
+    while j >= 0 is
+        out = out + parts[j]
+        if j > 0 is out = out + " " end
+        j -= 1
+    end
+    return out
+end
+
+#[test]
+fn test_number_to_words() is
+    assert_true(number_to_words(0) == "zero")
+    assert_true(number_to_words(7) == "seven")
+    assert_true(number_to_words(13) == "thirteen")
+    assert_true(number_to_words(42) == "forty-two")
+    assert_true(number_to_words(100) == "one hundred")
+    assert_true(number_to_words(123) == "one hundred twenty-three")
+    assert_true(number_to_words(1000) == "one thousand")
+    assert_true(number_to_words(1234567) == "one million two hundred thirty-four thousand five hundred sixty-seven")
+    assert_true(number_to_words(-15) == "minus fifteen")
+end

@@ -1,0 +1,55 @@
+;; Vigenère cipher — polyalphabetic shift using a repeating alphabetic key.
+;; The key index only advances on letters. Time: O(n). Returns "" for an empty/invalid key.
+using "2026"
+use "std -> test" from "test"
+
+fn key_shift(c: int) -> int is
+    if c >= 65 && c <= 90 is return c - 65 end
+    if c >= 97 && c <= 122 is return c - 97 end
+    return -1
+end
+
+fn valid_key(key: string) -> bool is
+    if key.len() == 0 is return false end
+    let mut i: int = 0
+    while i < key.len() is
+        if key_shift(byte_at(key, i)) < 0 is return false end
+        i += 1
+    end
+    return true
+end
+
+fn crypt(text: string, key: string, sign: int) -> string is
+    if !valid_key(key) is return "" end
+    let mut out: string = ""
+    let mut k: int = 0
+    let mut i: int = 0
+    while i < text.len() is
+        let c: int = byte_at(text, i)
+        let s: int = sign * key_shift(byte_at(key, k % key.len()))
+        if c >= 65 && c <= 90 is
+            out = out + str_from_byte(65 + ((c - 65 + s) % 26 + 26) % 26)
+            k += 1
+        elsif c >= 97 && c <= 122 is
+            out = out + str_from_byte(97 + ((c - 97 + s) % 26 + 26) % 26)
+            k += 1
+        else is
+            out = out + str_from_byte(c)
+        end
+        i += 1
+    end
+    return out
+end
+
+pub fn vigenere_encrypt(text: string, key: string) -> string is return crypt(text, key, 1) end
+pub fn vigenere_decrypt(text: string, key: string) -> string is return crypt(text, key, -1) end
+
+#[test]
+fn test_vigenere() is
+    assert_true(vigenere_encrypt("ATTACKATDAWN", "LEMON") == "LXFOPVEFRNHR")
+    assert_true(vigenere_decrypt("LXFOPVEFRNHR", "LEMON") == "ATTACKATDAWN")
+    assert_true(vigenere_encrypt("Hello, World!", "key") == "Rijvs, Uyvjn!")
+    assert_true(vigenere_decrypt(vigenere_encrypt("Round Trip", "abc"), "abc") == "Round Trip")
+    assert_true(vigenere_encrypt("text", "") == "")
+    assert_true(vigenere_encrypt("text", "k3y") == "")
+end

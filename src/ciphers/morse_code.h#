@@ -1,0 +1,84 @@
+;; Morse code encoder/decoder for A-Z, 0-9. Letters are separated by ' ', words by ' / '.
+;; Unknown characters are skipped when encoding and decoded as '?'.
+using "2026"
+use "std -> test" from "test"
+
+fn code_of(c: int) -> string is
+    let letters: [string] = [".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..", ".---", "-.-", ".-..", "--", "-.", "---", ".--.", "--.-", ".-.", "...", "-", "..-", "...-", ".--", "-..-", "-.--", "--.."]
+    let digits: [string] = ["-----", ".----", "..---", "...--", "....-", ".....", "-....", "--...", "---..", "----."]
+    if c >= 65 && c <= 90 is return letters[c - 65] end
+    if c >= 97 && c <= 122 is return letters[c - 97] end
+    if c >= 48 && c <= 57 is return digits[c - 48] end
+    return ""
+end
+
+fn join(parts: [string], sep: string) -> string is
+    let mut out: string = ""
+    let mut i: int = 0
+    while i < parts.len() is
+        if i > 0 is out = out + sep end
+        out = out + parts[i]
+        i += 1
+    end
+    return out
+end
+
+fn char_of(code: string) -> string is
+    let mut c: int = 65
+    while c <= 90 is
+        if code_of(c) == code is return str_from_byte(c) end
+        c += 1
+    end
+    c = 48
+    while c <= 57 is
+        if code_of(c) == code is return str_from_byte(c) end
+        c += 1
+    end
+    return "?"
+end
+
+pub fn morse_encode(text: string) -> string is
+    let words: [string] = string_split(text, " ")
+    let mut out_words: [string] = []
+    for w in words is
+        let mut letters: [string] = []
+        let mut i: int = 0
+        while i < w.len() is
+            let code: string = code_of(byte_at(w, i))
+            if code.len() > 0 is letters.push(code) end
+            i += 1
+        end
+        if letters.len() > 0 is out_words.push(join(letters, " ")) end
+    end
+    return join(out_words, " / ")
+end
+
+pub fn morse_decode(code: string) -> string is
+    if code.len() == 0 is return "" end
+    let words: [string] = string_split(code, " / ")
+    let mut out: string = ""
+    let mut wi: int = 0
+    while wi < words.len() is
+        let letters: [string] = string_split(words[wi], " ")
+        for l in letters is out = out + char_of(l) end
+        if wi + 1 < words.len() is out = out + " " end
+        wi += 1
+    end
+    return out
+end
+
+#[test]
+fn test_morse_encode() is
+    assert_true(morse_encode("SOS") == "... --- ...")
+    assert_true(morse_encode("hello world") == ".... . .-.. .-.. --- / .-- --- .-. .-.. -..")
+    assert_true(morse_encode("A1") == ".- .----")
+    assert_true(morse_encode("") == "")
+end
+
+#[test]
+fn test_morse_decode() is
+    assert_true(morse_decode("... --- ...") == "SOS")
+    assert_true(morse_decode(".... . .-.. .-.. --- / .-- --- .-. .-.. -..") == "HELLO WORLD")
+    assert_true(morse_decode(".- .----") == "A1")
+    assert_true(morse_decode("") == "")
+end

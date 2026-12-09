@@ -1,0 +1,59 @@
+;; Coin change: minimum number of coins for an amount, and number of distinct combinations.
+;; Time: O(amount * coins). Space: O(amount). min_coins returns -1 when impossible.
+using "2026"
+use "std -> test" from "test"
+
+pub fn min_coins(coins: [int], amount: int) -> int is
+    let inf: int = amount + 1
+    let mut dp: [int] = []
+    let mut i: int = 0
+    while i <= amount is
+        dp.push(inf)
+        i += 1
+    end
+    dp[0] = 0
+    i = 1
+    while i <= amount is
+        for c in coins is
+            if c <= i && dp[i - c] + 1 < dp[i] is dp[i] = dp[i - c] + 1 end
+        end
+        i += 1
+    end
+    if dp[amount] > amount is return -1 end
+    return dp[amount]
+end
+
+pub fn count_ways(coins: [int], amount: int) -> int is
+    let mut dp: [int] = [1]
+    let mut i: int = 1
+    while i <= amount is
+        dp.push(0)
+        i += 1
+    end
+    for c in coins is
+        let mut a: int = c
+        while a <= amount is
+            dp[a] = dp[a] + dp[a - c]
+            a += 1
+        end
+    end
+    return dp[amount]
+end
+
+#[test]
+fn test_min_coins() is
+    assert_eq(min_coins([1, 2, 5], 11), 3)
+    assert_eq(min_coins([2], 3), -1)
+    assert_eq(min_coins([1], 0), 0)
+    assert_eq(min_coins([186, 419, 83, 408], 6249), 20)
+    assert_eq(min_coins([1, 5, 10, 25], 63), 6)
+end
+
+#[test]
+fn test_count_ways() is
+    assert_eq(count_ways([1, 2, 5], 5), 4)
+    assert_eq(count_ways([2], 3), 0)
+    assert_eq(count_ways([1, 2, 3], 4), 4)
+    assert_eq(count_ways([10], 10), 1)
+    assert_eq(count_ways([1, 5, 10, 25, 50], 100), 292)
+end

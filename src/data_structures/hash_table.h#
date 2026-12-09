@@ -1,0 +1,183 @@
+;; Hash table with separate chaining: string keys -> int values. Grows (rehashes) when load > 0.75.
+;; Average O(1) insert/get/remove. Keys hashed with FNV-1a style polynomial hash.
+using "2026"
+use "std -> test" from "test"
+
+pub struct HashTable is
+    pub keys: [[string]]
+    pub vals: [[int]]
+    pub buckets: int
+    pub size: int
+end
+
+fn empty_buckets(n: int) -> [[string]] is
+    let mut b: [[string]] = []
+    let mut i: int = 0
+    while i < n is
+        let mut x: [string] = []
+        b.push(x)
+        i += 1
+    end
+    return b
+end
+
+fn empty_vals(n: int) -> [[int]] is
+    let mut b: [[int]] = []
+    let mut i: int = 0
+    while i < n is
+        let mut x: [int] = []
+        b.push(x)
+        i += 1
+    end
+    return b
+end
+
+pub fn new_hash_table() -> HashTable is
+    return HashTable { keys: empty_buckets(8), vals: empty_vals(8), buckets: 8, size: 0 }
+end
+
+fn hash_str(s: string, buckets: int) -> int is
+    let mut h: int = 5381
+    let mut i: int = 0
+    while i < s.len() is
+        h = (h * 33 + byte_at(s, i)) % 1000000007
+        i += 1
+    end
+    return h % buckets
+end
+
+impl HashTable is
+    fn rehash(mut self) is
+        let nb: int = self.buckets * 2
+        let mut nk: [[string]] = empty_buckets(nb)
+        let mut nv: [[int]] = empty_vals(nb)
+        let mut b: int = 0
+        while b < self.buckets is
+            let ks: [string] = self.keys[b]
+            let vs: [int] = self.vals[b]
+            let mut i: int = 0
+            while i < ks.len() is
+                let h: int = hash_str(ks[i], nb)
+                let mut tk: [string] = nk[h]
+                let mut tv: [int] = nv[h]
+                tk.push(ks[i])
+                tv.push(vs[i])
+                i += 1
+            end
+            b += 1
+        end
+        self.keys = nk
+        self.vals = nv
+        self.buckets = nb
+    end
+
+    pub fn insert(mut self, key: string, value: int) is
+        let h: int = hash_str(key, self.buckets)
+        let mut ks: [string] = self.keys[h]
+        let mut vs: [int] = self.vals[h]
+        let mut i: int = 0
+        while i < ks.len() is
+            if ks[i] == key is
+                vs[i] = value
+                return
+            end
+            i += 1
+        end
+        ks.push(key)
+        vs.push(value)
+        self.size += 1
+        if self.size * 4 > self.buckets * 3 is self.rehash() end
+    end
+
+    pub fn get_or(self, key: string, default: int) -> int is
+        let h: int = hash_str(key, self.buckets)
+        let ks: [string] = self.keys[h]
+        let vs: [int] = self.vals[h]
+        let mut i: int = 0
+        while i < ks.len() is
+            if ks[i] == key is return vs[i] end
+            i += 1
+        end
+        return default
+    end
+
+    pub fn contains_key(self, key: string) -> bool is
+        let h: int = hash_str(key, self.buckets)
+        let ks: [string] = self.keys[h]
+        let mut i: int = 0
+        while i < ks.len() is
+            if ks[i] == key is return true end
+            i += 1
+        end
+        return false
+    end
+
+    pub fn remove(mut self, key: string) -> bool is
+        let h: int = hash_str(key, self.buckets)
+        let ks: [string] = self.keys[h]
+        let vs: [int] = self.vals[h]
+        let mut nk: [string] = []
+        let mut nv: [int] = []
+        let mut removed: bool = false
+        let mut i: int = 0
+        while i < ks.len() is
+            if ks[i] == key is
+                removed = true
+            else is
+                nk.push(ks[i])
+                nv.push(vs[i])
+            end
+            i += 1
+        end
+        if removed is
+            self.keys[h] = nk
+            self.vals[h] = nv
+            self.size -= 1
+        end
+        return removed
+    end
+end
+
+#[test]
+fn test_hash_table_basic() is
+    let mut t: HashTable = new_hash_table()
+    t.insert("one", 1)
+    t.insert("two", 2)
+    t.insert("three", 3)
+    assert_eq(t.size, 3)
+    assert_eq(t.get_or("two", -1), 2)
+    assert_eq(t.get_or("four", -1), -1)
+    assert_true(t.contains_key("three"))
+    t.insert("two", 22)
+    assert_eq(t.get_or("two", -1), 22)
+    assert_eq(t.size, 3)
+end
+
+#[test]
+fn test_hash_table_remove() is
+    let mut t: HashTable = new_hash_table()
+    t.insert("a", 1)
+    t.insert("b", 2)
+    assert_true(t.remove("a"))
+    assert_true(!t.remove("a"))
+    assert_true(!t.contains_key("a"))
+    assert_eq(t.size, 1)
+    assert_eq(t.get_or("b", -1), 2)
+end
+
+#[test]
+fn test_hash_table_growth() is
+    let mut t: HashTable = new_hash_table()
+    let mut i: int = 0
+    while i < 200 is
+        t.insert("key" + to_string(i), i * 2)
+        i += 1
+    end
+    assert_eq(t.size, 200)
+    assert_true(t.buckets > 8)
+    i = 0
+    while i < 200 is
+        assert_eq(t.get_or("key" + to_string(i), -1), i * 2)
+        i += 1
+    end
+end

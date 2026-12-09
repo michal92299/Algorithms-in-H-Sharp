@@ -1,0 +1,52 @@
+;; Fixed-rate loan: monthly payment (annuity formula) and the remaining balance after k payments.
+;; Rates are annual (0.06 = 6%). A zero rate falls back to equal instalments. f64 arithmetic.
+using "2026"
+use "std -> test" from "test"
+
+fn pow_f(base: f64, exp: int) -> f64 is
+    let mut result: f64 = 1.0
+    let mut b: f64 = base
+    let mut e: int = exp
+    while e > 0 is
+        if e % 2 == 1 is result *= b end
+        b *= b
+        e = e / 2
+    end
+    return result
+end
+
+pub fn monthly_payment(principal: f64, annual_rate: f64, months: int) -> f64 is
+    if months <= 0 is return 0.0 end
+    let r: f64 = annual_rate / 12.0
+    if r == 0.0 is return principal / (months as f64) end
+    let f: f64 = pow_f(1.0 + r, months)
+    return principal * r * f / (f - 1.0)
+end
+
+pub fn remaining_balance(principal: f64, annual_rate: f64, months: int, paid: int) -> f64 is
+    let r: f64 = annual_rate / 12.0
+    if r == 0.0 is return principal - monthly_payment(principal, annual_rate, months) * (paid as f64) end
+    let pay: f64 = monthly_payment(principal, annual_rate, months)
+    let growth: f64 = pow_f(1.0 + r, paid)
+    return principal * growth - pay * (growth - 1.0) / r
+end
+
+fn near(a: f64, b: f64, tol: f64) -> bool is
+    let d: f64 = a - b
+    if d < 0.0 is return (0.0 - d) < tol end
+    return d < tol
+end
+
+#[test]
+fn test_monthly_payment() is
+    assert_true(near(monthly_payment(200000.0, 0.06, 360), 1199.101050, 0.001))
+    assert_true(near(monthly_payment(1200.0, 0.0, 12), 100.0, 0.000001))
+    assert_true(near(monthly_payment(1000.0, 0.05, 0), 0.0, 0.000001))
+end
+
+#[test]
+fn test_remaining_balance() is
+    assert_true(near(remaining_balance(200000.0, 0.06, 360, 0), 200000.0, 0.001))
+    assert_true(near(remaining_balance(200000.0, 0.06, 360, 360), 0.0, 0.01))
+    assert_true(near(remaining_balance(1200.0, 0.0, 12, 6), 600.0, 0.000001))
+end

@@ -1,0 +1,52 @@
+;; Net present value of a cash-flow series (cash[0] at t=0) and the internal rate of return
+;; found by bisection on [-0.99, 10]. Returns -1.0 for IRR when no sign change exists in range.
+using "2026"
+use "std -> test" from "test"
+
+pub fn npv(rate: f64, cash: [f64]) -> f64 is
+    let mut total: f64 = 0.0
+    let mut disc: f64 = 1.0
+    for c in cash is
+        total += c / disc
+        disc *= 1.0 + rate
+    end
+    return total
+end
+
+pub fn irr(cash: [f64]) -> f64 is
+    let mut lo: f64 = 0.0 - 0.99
+    let mut hi: f64 = 10.0
+    let flo: f64 = npv(lo, cash)
+    let fhi: f64 = npv(hi, cash)
+    if (flo > 0.0) == (fhi > 0.0) is return 0.0 - 1.0 end
+    let mut i: int = 0
+    while i < 200 is
+        let mid: f64 = (lo + hi) / 2.0
+        let fm: f64 = npv(mid, cash)
+        if (fm > 0.0) == (flo > 0.0) is lo = mid else is hi = mid end
+        i += 1
+    end
+    return (lo + hi) / 2.0
+end
+
+fn near(a: f64, b: f64, tol: f64) -> bool is
+    let d: f64 = a - b
+    if d < 0.0 is return (0.0 - d) < tol end
+    return d < tol
+end
+
+#[test]
+fn test_npv() is
+    assert_true(near(npv(0.1, [0.0 - 1000.0, 500.0, 500.0, 500.0]), 243.425995, 0.001))
+    assert_true(near(npv(0.0, [10.0, 20.0, 30.0]), 60.0, 0.000001))
+    assert_true(near(npv(0.05, []), 0.0, 0.000001))
+end
+
+#[test]
+fn test_irr() is
+    let r: f64 = irr([0.0 - 100.0, 110.0])
+    assert_true(near(r, 0.1, 0.0001))
+    let q: f64 = irr([0.0 - 1000.0, 500.0, 500.0, 500.0])
+    assert_true(near(q, 0.233752, 0.0001))
+    assert_true(near(irr([100.0, 100.0]), 0.0 - 1.0, 0.000001))
+end

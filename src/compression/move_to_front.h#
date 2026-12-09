@@ -1,0 +1,65 @@
+;; Move-to-front transform over bytes 0..255: recently used symbols get small indices,
+;; which helps entropy coders after a Burrows–Wheeler transform. Time: O(n * 256).
+using "2026"
+use "std -> test" from "test"
+
+fn alphabet() -> [int] is
+    let mut a: [int] = []
+    let mut i: int = 0
+    while i < 256 is
+        a.push(i)
+        i += 1
+    end
+    return a
+end
+
+pub fn mtf_encode(s: string) -> [int] is
+    let mut table: [int] = alphabet()
+    let mut out: [int] = []
+    let mut i: int = 0
+    while i < s.len() is
+        let c: int = byte_at(s, i)
+        let mut pos: int = 0
+        while table[pos] != c is pos += 1 end
+        out.push(pos)
+        let mut k: int = pos
+        while k > 0 is
+            table[k] = table[k - 1]
+            k -= 1
+        end
+        table[0] = c
+        i += 1
+    end
+    return out
+end
+
+pub fn mtf_decode(codes: [int]) -> string is
+    let mut table: [int] = alphabet()
+    let mut out: string = ""
+    for pos in codes is
+        let c: int = table[pos]
+        out = out + str_from_byte(c)
+        let mut k: int = pos
+        while k > 0 is
+            table[k] = table[k - 1]
+            k -= 1
+        end
+        table[0] = c
+    end
+    return out
+end
+
+#[test]
+fn test_mtf() is
+    let e: [int] = mtf_encode("bananaaa")
+    assert_eq(e[0], 98)
+    assert_eq(e[1], 98)
+    assert_eq(e[2], 110)
+    assert_eq(e[3], 1)
+    assert_eq(e[4], 1)
+    assert_eq(e[5], 1)
+    assert_eq(e[6], 0)
+    assert_eq(e[7], 0)
+    assert_true(mtf_decode(e) == "bananaaa")
+    assert_eq(mtf_encode("").len(), 0)
+end

@@ -1,0 +1,53 @@
+;; Longest strictly increasing subsequence: O(n^2) DP and O(n log n) patience sorting.
+;; Space: O(n).
+using "2026"
+use "std -> test" from "test"
+
+pub fn lis_quadratic(a: [int]) -> int is
+    let n: int = a.len()
+    if n == 0 is return 0 end
+    let mut dp: [int] = []
+    let mut i: int = 0
+    while i < n is
+        dp.push(1)
+        i += 1
+    end
+    let mut best: int = 1
+    i = 1
+    while i < n is
+        let mut j: int = 0
+        while j < i is
+            if a[j] < a[i] && dp[j] + 1 > dp[i] is dp[i] = dp[j] + 1 end
+            j += 1
+        end
+        if dp[i] > best is best = dp[i] end
+        i += 1
+    end
+    return best
+end
+
+pub fn lis_fast(a: [int]) -> int is
+    let mut tails: [int] = []
+    for x in a is
+        let mut lo: int = 0
+        let mut hi: int = tails.len()
+        while lo < hi is
+            let mid: int = lo + (hi - lo) / 2
+            if tails[mid] < x is lo = mid + 1 else is hi = mid end
+        end
+        if lo == tails.len() is tails.push(x) else is tails[lo] = x end
+    end
+    return tails.len()
+end
+
+#[test]
+fn test_lis() is
+    let a: [int] = [10, 9, 2, 5, 3, 7, 101, 18]
+    assert_eq(lis_quadratic(a), 4)
+    assert_eq(lis_fast(a), 4)
+    assert_eq(lis_quadratic([]), 0)
+    assert_eq(lis_fast([]), 0)
+    assert_eq(lis_fast([7, 7, 7]), 1)
+    assert_eq(lis_fast([1, 2, 3, 4, 5]), 5)
+    assert_eq(lis_quadratic([5, 4, 3]), 1)
+end

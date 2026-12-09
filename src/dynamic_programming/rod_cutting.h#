@@ -1,0 +1,29 @@
+;; Rod cutting: maximise revenue by cutting a rod of length n, price[i] = price of a piece of length i+1.
+;; Time: O(n^2). Space: O(n).
+using "2026"
+use "std -> test" from "test"
+
+pub fn rod_cutting(prices: [int], n: int) -> int is
+    let mut dp: [int] = [0]
+    let mut len: int = 1
+    while len <= n is
+        let mut best: int = 0
+        let mut cut: int = 1
+        while cut <= len && cut <= prices.len() is
+            let cand: int = prices[cut - 1] + dp[len - cut]
+            if cand > best is best = cand end
+            cut += 1
+        end
+        dp.push(best)
+        len += 1
+    end
+    return dp[n]
+end
+
+#[test]
+fn test_rod_cutting() is
+    assert_eq(rod_cutting([1, 5, 8, 9, 10, 17, 17, 20], 8), 22)
+    assert_eq(rod_cutting([3, 5, 8, 9, 10, 17, 17, 20], 8), 24)
+    assert_eq(rod_cutting([2, 5, 7, 8], 5), 12)
+    assert_eq(rod_cutting([5], 0), 0)
+end

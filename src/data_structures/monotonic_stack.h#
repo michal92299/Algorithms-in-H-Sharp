@@ -1,0 +1,68 @@
+;; Monotonic stack: next greater element for every position, and largest rectangle in a histogram.
+;; Time: O(n). Space: O(n).
+using "2026"
+use "std -> test" from "test"
+
+;; result[i] = next element to the right strictly greater than a[i], or -1.
+pub fn next_greater(a: [int]) -> [int] is
+    let n: int = a.len()
+    let mut res: [int] = []
+    let mut i: int = 0
+    while i < n is
+        res.push(-1)
+        i += 1
+    end
+    let mut stack: [int] = []
+    i = 0
+    while i < n is
+        while stack.len() > 0 && a[stack[stack.len() - 1]] < a[i] is
+            res[stack[stack.len() - 1]] = a[i]
+            stack.pop()
+        end
+        stack.push(i)
+        i += 1
+    end
+    return res
+end
+
+pub fn largest_rectangle(h: [int]) -> int is
+    let n: int = h.len()
+    let mut best: int = 0
+    let mut stack: [int] = []
+    let mut i: int = 0
+    while i <= n is
+        let cur: int = if i == n then 0 else h[i]
+        while stack.len() > 0 && h[stack[stack.len() - 1]] >= cur is
+            let height: int = h[stack[stack.len() - 1]]
+            stack.pop()
+            let left: int = if stack.len() == 0 then -1 else stack[stack.len() - 1]
+            let area: int = height * (i - left - 1)
+            if area > best is best = area end
+        end
+        stack.push(i)
+        i += 1
+    end
+    return best
+end
+
+#[test]
+fn test_next_greater() is
+    let r: [int] = next_greater([4, 5, 2, 25])
+    assert_eq(r[0], 5)
+    assert_eq(r[1], 25)
+    assert_eq(r[2], 25)
+    assert_eq(r[3], -1)
+    let d: [int] = next_greater([13, 7, 6, 12])
+    assert_eq(d[0], -1)
+    assert_eq(d[1], 12)
+    assert_eq(next_greater([]).len(), 0)
+end
+
+#[test]
+fn test_largest_rectangle() is
+    assert_eq(largest_rectangle([2, 1, 5, 6, 2, 3]), 10)
+    assert_eq(largest_rectangle([2, 4]), 4)
+    assert_eq(largest_rectangle([]), 0)
+    assert_eq(largest_rectangle([6, 2, 5, 4, 5, 1, 6]), 12)
+    assert_eq(largest_rectangle([1, 1, 1, 1]), 4)
+end

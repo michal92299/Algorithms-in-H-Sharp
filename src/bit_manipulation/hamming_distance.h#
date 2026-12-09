@@ -1,0 +1,40 @@
+;; Hamming distance between integers (differing bits) and between equal-length strings.
+;; Time: O(bits) / O(n). Space: O(1). Returns -1 for strings of different lengths.
+using "2026"
+use "std -> test" from "test"
+
+pub fn hamming_distance_int(a: int, b: int) -> int is
+    let mut x: int = a ^ b
+    let mut c: int = 0
+    while x != 0 is
+        x = x & (x - 1)
+        c += 1
+    end
+    return c
+end
+
+pub fn hamming_distance_str(a: string, b: string) -> int is
+    if a.len() != b.len() is return -1 end
+    let mut d: int = 0
+    let mut i: int = 0
+    while i < a.len() is
+        if byte_at(a, i) != byte_at(b, i) is d += 1 end
+        i += 1
+    end
+    return d
+end
+
+#[test]
+fn test_hamming_int() is
+    assert_eq(hamming_distance_int(1, 4), 2)
+    assert_eq(hamming_distance_int(0, 0), 0)
+    assert_eq(hamming_distance_int(255, 0), 8)
+    assert_eq(hamming_distance_int(25, 30), 3)
+end
+
+#[test]
+fn test_hamming_str() is
+    assert_eq(hamming_distance_str("karolin", "kathrin"), 3)
+    assert_eq(hamming_distance_str("abc", "abc"), 0)
+    assert_eq(hamming_distance_str("ab", "abc"), -1)
+end

@@ -1,0 +1,59 @@
+;; All k-element combinations of 1..n (lexicographic order) and all subsets summing to a target.
+;; Time: O(C(n, k) * k). Space: O(k) recursion + output.
+using "2026"
+use "std -> test" from "test"
+
+fn gen(n: int, k: int, start: int, mut cur: [int], mut out: [[int]]) is
+    if cur.len() == k is
+        let mut copy: [int] = []
+        for x in cur is copy.push(x) end
+        out.push(copy)
+        return
+    end
+    let mut v: int = start
+    while v <= n is
+        cur.push(v)
+        gen(n, k, v + 1, cur, out)
+        cur.pop()
+        v += 1
+    end
+end
+
+pub fn combinations(n: int, k: int) -> [[int]] is
+    let mut out: [[int]] = []
+    if k < 0 || k > n is return out end
+    let mut cur: [int] = []
+    gen(n, k, 1, cur, out)
+    return out
+end
+
+;; Number of combinations of `nums` (each used at most once) that sum to `target`.
+fn count_sum(nums: [int], idx: int, remaining: int) -> int is
+    if remaining == 0 is return 1 end
+    if idx == nums.len() || remaining < 0 is return 0 end
+    return count_sum(nums, idx + 1, remaining - nums[idx]) + count_sum(nums, idx + 1, remaining)
+end
+
+pub fn count_subsets_with_sum(nums: [int], target: int) -> int is
+    return count_sum(nums, 0, target)
+end
+
+#[test]
+fn test_combinations() is
+    let c: [[int]] = combinations(4, 2)
+    assert_eq(c.len(), 6)
+    assert_eq(c[0][0], 1)
+    assert_eq(c[0][1], 2)
+    assert_eq(c[5][0], 3)
+    assert_eq(c[5][1], 4)
+    assert_eq(combinations(5, 0).len(), 1)
+    assert_eq(combinations(3, 4).len(), 0)
+    assert_eq(combinations(10, 3).len(), 120)
+end
+
+#[test]
+fn test_count_subsets_with_sum() is
+    assert_eq(count_subsets_with_sum([2, 3, 5, 6, 8, 10], 10), 3)
+    assert_eq(count_subsets_with_sum([1, 1, 1], 2), 3)
+    assert_eq(count_subsets_with_sum([5], 3), 0)
+end

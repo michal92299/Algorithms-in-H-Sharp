@@ -1,0 +1,61 @@
+;; Run-length encoding. Encoded form is "<count><char>" pairs, e.g. "aaabcc" -> "3a1b2c".
+;; Inputs for encoding must not contain digits (decoding would be ambiguous); "" is returned otherwise.
+;; Time: O(n). Space: O(n).
+using "2026"
+use "std -> test" from "test"
+
+pub fn rle_encode(s: string) -> string is
+    let mut out: string = ""
+    let mut i: int = 0
+    while i < s.len() is
+        let c: int = byte_at(s, i)
+        if c >= 48 && c <= 57 is return "" end
+        let mut j: int = i
+        while j < s.len() && byte_at(s, j) == c is j += 1 end
+        out = out + to_string(j - i) + str_from_byte(c)
+        i = j
+    end
+    return out
+end
+
+pub fn rle_decode(s: string) -> string is
+    let mut out: string = ""
+    let mut count: int = 0
+    let mut i: int = 0
+    while i < s.len() is
+        let c: int = byte_at(s, i)
+        if c >= 48 && c <= 57 is
+            count = count * 10 + (c - 48)
+        else is
+            if count == 0 is return "" end
+            let mut k: int = 0
+            while k < count is
+                out = out + str_from_byte(c)
+                k += 1
+            end
+            count = 0
+        end
+        i += 1
+    end
+    if count != 0 is return "" end
+    return out
+end
+
+#[test]
+fn test_rle_encode() is
+    assert_true(rle_encode("aaabcc") == "3a1b2c")
+    assert_true(rle_encode("") == "")
+    assert_true(rle_encode("z") == "1z")
+    assert_true(rle_encode("a1") == "")
+    assert_true(rle_encode("WWWWWWWWWWWWBWWWWWWWWWWWWBBB") == "12W1B12W3B")
+end
+
+#[test]
+fn test_rle_decode() is
+    assert_true(rle_decode("3a1b2c") == "aaabcc")
+    assert_true(rle_decode("12W1B12W3B") == "WWWWWWWWWWWWBWWWWWWWWWWWWBBB")
+    assert_true(rle_decode("") == "")
+    assert_true(rle_decode("a") == "")
+    assert_true(rle_decode("3") == "")
+    assert_true(rle_decode(rle_encode("hello  world")) == "hello  world")
+end

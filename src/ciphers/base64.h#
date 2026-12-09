@@ -1,0 +1,79 @@
+;; Base64 encoding and decoding (RFC 4648, standard alphabet, '=' padding).
+;; Time: O(n). decode returns "" on malformed input.
+using "2026"
+use "std -> test" from "test"
+
+fn alphabet(i: int) -> string is
+    if i < 26 is return str_from_byte(65 + i) end
+    if i < 52 is return str_from_byte(97 + i - 26) end
+    if i < 62 is return str_from_byte(48 + i - 52) end
+    if i == 62 is return "+" end
+    return "/"
+end
+
+fn index_of(c: int) -> int is
+    if c >= 65 && c <= 90 is return c - 65 end
+    if c >= 97 && c <= 122 is return c - 97 + 26 end
+    if c >= 48 && c <= 57 is return c - 48 + 52 end
+    if c == 43 is return 62 end
+    if c == 47 is return 63 end
+    return -1
+end
+
+pub fn base64_encode(s: string) -> string is
+    let n: int = s.len()
+    let mut out: string = ""
+    let mut i: int = 0
+    while i < n is
+        let b0: int = byte_at(s, i)
+        let b1: int = if i + 1 < n then byte_at(s, i + 1) else 0
+        let b2: int = if i + 2 < n then byte_at(s, i + 2) else 0
+        let triple: int = (b0 << 16) | (b1 << 8) | b2
+        out = out + alphabet((triple >> 18) & 63) + alphabet((triple >> 12) & 63)
+        if i + 1 < n is out = out + alphabet((triple >> 6) & 63) else is out = out + "=" end
+        if i + 2 < n is out = out + alphabet(triple & 63) else is out = out + "=" end
+        i += 3
+    end
+    return out
+end
+
+pub fn base64_decode(s: string) -> string is
+    let n: int = s.len()
+    if n % 4 != 0 is return "" end
+    let mut out: string = ""
+    let mut i: int = 0
+    while i < n is
+        let c2: int = byte_at(s, i + 2)
+        let c3: int = byte_at(s, i + 3)
+        let v0: int = index_of(byte_at(s, i))
+        let v1: int = index_of(byte_at(s, i + 1))
+        let v2: int = if c2 == 61 then 0 else index_of(c2)
+        let v3: int = if c3 == 61 then 0 else index_of(c3)
+        if v0 < 0 || v1 < 0 || v2 < 0 || v3 < 0 is return "" end
+        let triple: int = (v0 << 18) | (v1 << 12) | (v2 << 6) | v3
+        out = out + str_from_byte((triple >> 16) & 255)
+        if c2 != 61 is out = out + str_from_byte((triple >> 8) & 255) end
+        if c3 != 61 is out = out + str_from_byte(triple & 255) end
+        i += 4
+    end
+    return out
+end
+
+#[test]
+fn test_base64_encode() is
+    assert_true(base64_encode("") == "")
+    assert_true(base64_encode("f") == "Zg==")
+    assert_true(base64_encode("fo") == "Zm8=")
+    assert_true(base64_encode("foo") == "Zm9v")
+    assert_true(base64_encode("foobar") == "Zm9vYmFy")
+    assert_true(base64_encode("Hello, World!") == "SGVsbG8sIFdvcmxkIQ==")
+end
+
+#[test]
+fn test_base64_decode() is
+    assert_true(base64_decode("Zm9vYmFy") == "foobar")
+    assert_true(base64_decode("Zg==") == "f")
+    assert_true(base64_decode("SGVsbG8sIFdvcmxkIQ==") == "Hello, World!")
+    assert_true(base64_decode("abc") == "")
+    assert_true(base64_decode("ab$d") == "")
+end

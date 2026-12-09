@@ -1,0 +1,57 @@
+;; RGB <-> hexadecimal colour strings ("#rrggbb"). Time: O(1).
+;; rgb_to_hex returns "" when a channel is outside 0..255; hex_to_rgb returns [-1,-1,-1] on bad input.
+using "2026"
+use "std -> test" from "test"
+
+fn hex_digit(d: int) -> string is
+    if d < 10 is return str_from_byte(48 + d) end
+    return str_from_byte(97 + d - 10)
+end
+
+fn hex_val(c: int) -> int is
+    if c >= 48 && c <= 57 is return c - 48 end
+    if c >= 97 && c <= 102 is return c - 97 + 10 end
+    if c >= 65 && c <= 70 is return c - 65 + 10 end
+    return -1
+end
+
+fn byte_hex(v: int) -> string is
+    return hex_digit(v / 16) + hex_digit(v % 16)
+end
+
+pub fn rgb_to_hex(r: int, g: int, b: int) -> string is
+    if r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255 is return "" end
+    return "#" + byte_hex(r) + byte_hex(g) + byte_hex(b)
+end
+
+pub fn hex_to_rgb(s: string) -> [int] is
+    if s.len() != 7 || byte_at(s, 0) != 35 is return [-1, -1, -1] end
+    let mut out: [int] = []
+    let mut i: int = 1
+    while i < 7 is
+        let hi: int = hex_val(byte_at(s, i))
+        let lo: int = hex_val(byte_at(s, i + 1))
+        if hi < 0 || lo < 0 is return [-1, -1, -1] end
+        out.push(hi * 16 + lo)
+        i += 2
+    end
+    return out
+end
+
+#[test]
+fn test_rgb_to_hex() is
+    assert_true(rgb_to_hex(255, 0, 128) == "#ff0080")
+    assert_true(rgb_to_hex(0, 0, 0) == "#000000")
+    assert_true(rgb_to_hex(256, 0, 0) == "")
+    assert_true(rgb_to_hex(18, 52, 86) == "#123456")
+end
+
+#[test]
+fn test_hex_to_rgb() is
+    let c: [int] = hex_to_rgb("#FF8000")
+    assert_eq(c[0], 255)
+    assert_eq(c[1], 128)
+    assert_eq(c[2], 0)
+    assert_eq(hex_to_rgb("ff8000")[0], -1)
+    assert_eq(hex_to_rgb("#gg0000")[0], -1)
+end

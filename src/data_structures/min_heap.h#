@@ -1,0 +1,92 @@
+;; Binary min-heap / priority queue. push and pop_min in O(log n), peek in O(1).
+;; Array layout: children of i are 2i+1 and 2i+2.
+using "2026"
+use "std -> test" from "test"
+
+pub struct MinHeap is
+    pub data: [int]
+end
+
+pub fn new_min_heap() -> MinHeap is
+    return MinHeap { data: [] }
+end
+
+impl MinHeap is
+    pub fn len(self) -> int is
+        return self.data.len()
+    end
+
+    pub fn is_empty(self) -> bool is
+        return self.data.len() == 0
+    end
+
+    pub fn peek_or(self, default: int) -> int is
+        if self.data.len() == 0 is return default end
+        return self.data[0]
+    end
+
+    pub fn push(mut self, v: int) is
+        self.data.push(v)
+        let mut i: int = self.data.len() - 1
+        while i > 0 is
+            let parent: int = (i - 1) / 2
+            if self.data[parent] <= self.data[i] is break end
+            let t: int = self.data[parent]
+            self.data[parent] = self.data[i]
+            self.data[i] = t
+            i = parent
+        end
+    end
+
+    pub fn pop_min_or(mut self, default: int) -> int is
+        let n: int = self.data.len()
+        if n == 0 is return default end
+        let top: int = self.data[0]
+        self.data[0] = self.data[n - 1]
+        self.data.pop()
+        let m: int = n - 1
+        let mut i: int = 0
+        while true is
+            let l: int = 2 * i + 1
+            let r: int = 2 * i + 2
+            let mut smallest: int = i
+            if l < m && self.data[l] < self.data[smallest] is smallest = l end
+            if r < m && self.data[r] < self.data[smallest] is smallest = r end
+            if smallest == i is break end
+            let t: int = self.data[i]
+            self.data[i] = self.data[smallest]
+            self.data[smallest] = t
+            i = smallest
+        end
+        return top
+    end
+end
+
+#[test]
+fn test_min_heap_order() is
+    let mut h: MinHeap = new_min_heap()
+    let input: [int] = [5, 3, 8, 1, 9, 2, 7]
+    for v in input is h.push(v) end
+    assert_eq(h.len(), 7)
+    assert_eq(h.peek_or(-1), 1)
+    let expected: [int] = [1, 2, 3, 5, 7, 8, 9]
+    for e in expected is
+        assert_eq(h.pop_min_or(-1), e)
+    end
+    assert_true(h.is_empty())
+    assert_eq(h.pop_min_or(-1), -1)
+end
+
+#[test]
+fn test_min_heap_duplicates_and_negatives() is
+    let mut h: MinHeap = new_min_heap()
+    h.push(4)
+    h.push(-2)
+    h.push(4)
+    h.push(0)
+    assert_eq(h.pop_min_or(99), -2)
+    assert_eq(h.pop_min_or(99), 0)
+    assert_eq(h.pop_min_or(99), 4)
+    assert_eq(h.pop_min_or(99), 4)
+    assert_eq(h.pop_min_or(99), 99)
+end

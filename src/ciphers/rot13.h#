@@ -1,0 +1,29 @@
+;; ROT13 — Caesar cipher with shift 13; applying it twice returns the original text.
+;; Time: O(n). Space: O(n).
+using "2026"
+use "std -> test" from "test"
+
+pub fn rot13(text: string) -> string is
+    let mut out: string = ""
+    let mut i: int = 0
+    while i < text.len() is
+        let c: int = byte_at(text, i)
+        if c >= 65 && c <= 90 is
+            out = out + str_from_byte(65 + (c - 65 + 13) % 26)
+        elsif c >= 97 && c <= 122 is
+            out = out + str_from_byte(97 + (c - 97 + 13) % 26)
+        else is
+            out = out + str_from_byte(c)
+        end
+        i += 1
+    end
+    return out
+end
+
+#[test]
+fn test_rot13() is
+    assert_true(rot13("Hello") == "Uryyb")
+    assert_true(rot13("Uryyb") == "Hello")
+    assert_true(rot13("The Quick Brown Fox!") == "Gur Dhvpx Oebja Sbk!")
+    assert_true(rot13(rot13("round trip 123")) == "round trip 123")
+end

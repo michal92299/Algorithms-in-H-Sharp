@@ -1,0 +1,49 @@
+;; Matrix chain multiplication: minimum scalar multiplications to multiply a chain of matrices.
+;; dims has n+1 entries: matrix i has size dims[i] x dims[i+1].
+;; Time: O(n^3). Space: O(n^2).
+using "2026"
+use "std -> test" from "test"
+
+pub fn matrix_chain_order(dims: [int]) -> int is
+    let n: int = dims.len() - 1
+    if n < 2 is return 0 end
+    let mut dp: [[int]] = []
+    let mut i: int = 0
+    while i < n is
+        let mut row: [int] = []
+        let mut j: int = 0
+        while j < n is
+            row.push(0)
+            j += 1
+        end
+        dp.push(row)
+        i += 1
+    end
+    let mut len: int = 2
+    while len <= n is
+        i = 0
+        while i + len - 1 < n is
+            let j: int = i + len - 1
+            let mut best: int = 9223372036854775807
+            let mut k: int = i
+            while k < j is
+                let cost: int = dp[i][k] + dp[k + 1][j] + dims[i] * dims[k + 1] * dims[j + 1]
+                if cost < best is best = cost end
+                k += 1
+            end
+            dp[i][j] = best
+            i += 1
+        end
+        len += 1
+    end
+    return dp[0][n - 1]
+end
+
+#[test]
+fn test_matrix_chain() is
+    assert_eq(matrix_chain_order([10, 30, 5, 60]), 4500)
+    assert_eq(matrix_chain_order([40, 20, 30, 10, 30]), 26000)
+    assert_eq(matrix_chain_order([10, 20, 30, 40, 30]), 30000)
+    assert_eq(matrix_chain_order([5, 10]), 0)
+    assert_eq(matrix_chain_order([2, 3, 4]), 24)
+end

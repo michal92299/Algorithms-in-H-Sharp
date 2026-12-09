@@ -1,0 +1,46 @@
+;; Subset sum (does some subset reach the target?) and equal-sum partition of an array.
+;; Time: O(n * target). Space: O(target). Works for non-negative integers.
+using "2026"
+use "std -> test" from "test"
+
+pub fn subset_sum(a: [int], target: int) -> bool is
+    if target < 0 is return false end
+    let mut dp: [bool] = [true]
+    let mut s: int = 1
+    while s <= target is
+        dp.push(false)
+        s += 1
+    end
+    for x in a is
+        let mut t: int = target
+        while t >= x is
+            if dp[t - x] is dp[t] = true end
+            t -= 1
+        end
+    end
+    return dp[target]
+end
+
+pub fn can_partition(a: [int]) -> bool is
+    let mut total: int = 0
+    for x in a is total += x end
+    if total % 2 != 0 is return false end
+    return subset_sum(a, total / 2)
+end
+
+#[test]
+fn test_subset_sum() is
+    assert_true(subset_sum([3, 34, 4, 12, 5, 2], 9))
+    assert_true(!subset_sum([3, 34, 4, 12, 5, 2], 30))
+    assert_true(subset_sum([], 0))
+    assert_true(!subset_sum([], 1))
+    assert_true(subset_sum([5], 5))
+end
+
+#[test]
+fn test_can_partition() is
+    assert_true(can_partition([1, 5, 11, 5]))
+    assert_true(!can_partition([1, 2, 3, 5]))
+    assert_true(can_partition([]))
+    assert_true(!can_partition([1]))
+end

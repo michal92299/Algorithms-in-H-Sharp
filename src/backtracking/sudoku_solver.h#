@@ -1,0 +1,101 @@
+;; Sudoku solver (9x9) with backtracking. 0 marks an empty cell. Returns false if unsolvable.
+;; The grid is solved in place. Time: exponential worst case, fast in practice.
+using "2026"
+use "std -> test" from "test"
+
+fn can_place(g: [[int]], r: int, c: int, v: int) -> bool is
+    let mut i: int = 0
+    while i < 9 is
+        if g[r][i] == v || g[i][c] == v is return false end
+        i += 1
+    end
+    let br: int = r / 3 * 3
+    let bc: int = c / 3 * 3
+    let mut dr: int = 0
+    while dr < 3 is
+        let mut dc: int = 0
+        while dc < 3 is
+            if g[br + dr][bc + dc] == v is return false end
+            dc += 1
+        end
+        dr += 1
+    end
+    return true
+end
+
+pub fn solve_sudoku(g: [[int]]) -> bool is
+    let mut r: int = 0
+    while r < 9 is
+        let mut c: int = 0
+        while c < 9 is
+            if g[r][c] == 0 is
+                let mut v: int = 1
+                while v <= 9 is
+                    if can_place(g, r, c, v) is
+                        g[r][c] = v
+                        if solve_sudoku(g) is return true end
+                        g[r][c] = 0
+                    end
+                    v += 1
+                end
+                return false
+            end
+            c += 1
+        end
+        r += 1
+    end
+    return true
+end
+
+#[test]
+fn test_sudoku() is
+    let g: [[int]] = [
+        [5, 3, 0, 0, 7, 0, 0, 0, 0],
+        [6, 0, 0, 1, 9, 5, 0, 0, 0],
+        [0, 9, 8, 0, 0, 0, 0, 6, 0],
+        [8, 0, 0, 0, 6, 0, 0, 0, 3],
+        [4, 0, 0, 8, 0, 3, 0, 0, 1],
+        [7, 0, 0, 0, 2, 0, 0, 0, 6],
+        [0, 6, 0, 0, 0, 0, 2, 8, 0],
+        [0, 0, 0, 4, 1, 9, 0, 0, 5],
+        [0, 0, 0, 0, 8, 0, 0, 7, 9]
+    ]
+    assert_true(solve_sudoku(g))
+    assert_eq(g[0][2], 4)
+    assert_eq(g[4][4], 5)
+    assert_eq(g[8][0], 3)
+    assert_eq(g[8][8], 9)
+    let mut r: int = 0
+    while r < 9 is
+        let mut sum: int = 0
+        for v in g[r] is sum += v end
+        assert_eq(sum, 45)
+        r += 1
+    end
+end
+
+#[test]
+fn test_sudoku_unsolvable() is
+    let mut g: [[int]] = []
+    let mut r: int = 0
+    while r < 9 is
+        let mut row: [int] = []
+        let mut c: int = 0
+        while c < 9 is
+            row.push(0)
+            c += 1
+        end
+        g.push(row)
+        r += 1
+    end
+    g[0][0] = 1
+    g[0][1] = 2
+    g[0][2] = 3
+    g[0][3] = 4
+    g[0][4] = 5
+    g[0][5] = 6
+    g[0][6] = 7
+    g[0][7] = 8
+    g[1][8] = 9
+    assert_true(!solve_sudoku(g))
+end

@@ -1,0 +1,98 @@
+;; Queue (FIFO) as a circular buffer that grows on demand. enqueue/dequeue in O(1) amortised.
+using "2026"
+use "std -> test" from "test"
+
+pub struct Queue is
+    pub buf: [int]
+    pub head: int
+    pub size: int
+end
+
+pub fn new_queue() -> Queue is
+    return Queue { buf: [0, 0, 0, 0], head: 0, size: 0 }
+end
+
+impl Queue is
+    pub fn len(self) -> int is
+        return self.size
+    end
+
+    pub fn is_empty(self) -> bool is
+        return self.size == 0
+    end
+
+    fn grow(mut self) is
+        let cap: int = self.buf.len()
+        let mut nb: [int] = []
+        let mut i: int = 0
+        while i < cap * 2 is
+            nb.push(0)
+            i += 1
+        end
+        i = 0
+        while i < self.size is
+            nb[i] = self.buf[(self.head + i) % cap]
+            i += 1
+        end
+        self.buf = nb
+        self.head = 0
+    end
+
+    pub fn enqueue(mut self, v: int) is
+        if self.size == self.buf.len() is self.grow() end
+        self.buf[(self.head + self.size) % self.buf.len()] = v
+        self.size += 1
+    end
+
+    pub fn dequeue_or(mut self, default: int) -> int is
+        if self.size == 0 is return default end
+        let v: int = self.buf[self.head]
+        self.head = (self.head + 1) % self.buf.len()
+        self.size -= 1
+        return v
+    end
+
+    pub fn front_or(self, default: int) -> int is
+        if self.size == 0 is return default end
+        return self.buf[self.head]
+    end
+end
+
+#[test]
+fn test_queue_fifo() is
+    let mut q: Queue = new_queue()
+    assert_true(q.is_empty())
+    q.enqueue(10)
+    q.enqueue(20)
+    q.enqueue(30)
+    assert_eq(q.len(), 3)
+    assert_eq(q.front_or(-1), 10)
+    assert_eq(q.dequeue_or(-1), 10)
+    assert_eq(q.dequeue_or(-1), 20)
+    assert_eq(q.dequeue_or(-1), 30)
+    assert_eq(q.dequeue_or(-1), -1)
+end
+
+#[test]
+fn test_queue_growth_and_wraparound() is
+    let mut q: Queue = new_queue()
+    let mut i: int = 0
+    while i < 3 is
+        q.enqueue(i)
+        i += 1
+    end
+    q.dequeue_or(-1)
+    q.dequeue_or(-1)
+    i = 3
+    while i < 20 is
+        q.enqueue(i)
+        i += 1
+    end
+    assert_eq(q.len(), 18)
+    let mut expect: int = 2
+    while expect < 20 is
+        assert_eq(q.dequeue_or(-1), expect)
+        expect += 1
+    end
+    assert_true(q.is_empty())
+end

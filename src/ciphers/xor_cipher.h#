@@ -1,0 +1,52 @@
+;; XOR cipher with a repeating key, producing/consuming lowercase hex so the result is printable.
+;; Symmetric: decrypting is XOR-ing again. Educational only — not secure.
+using "2026"
+use "std -> test" from "test"
+
+fn hex_digit(d: int) -> string is
+    if d < 10 is return str_from_byte(48 + d) end
+    return str_from_byte(97 + d - 10)
+end
+
+fn hex_val(c: int) -> int is
+    if c >= 48 && c <= 57 is return c - 48 end
+    if c >= 97 && c <= 102 is return c - 97 + 10 end
+    return -1
+end
+
+pub fn xor_encrypt_hex(text: string, key: string) -> string is
+    if key.len() == 0 is return "" end
+    let mut out: string = ""
+    let mut i: int = 0
+    while i < text.len() is
+        let v: int = byte_at(text, i) ^ byte_at(key, i % key.len())
+        out = out + hex_digit(v / 16) + hex_digit(v % 16)
+        i += 1
+    end
+    return out
+end
+
+pub fn xor_decrypt_hex(hex: string, key: string) -> string is
+    if key.len() == 0 || hex.len() % 2 != 0 is return "" end
+    let mut out: string = ""
+    let mut i: int = 0
+    while i < hex.len() / 2 is
+        let hi: int = hex_val(byte_at(hex, 2 * i))
+        let lo: int = hex_val(byte_at(hex, 2 * i + 1))
+        if hi < 0 || lo < 0 is return "" end
+        out = out + str_from_byte((hi * 16 + lo) ^ byte_at(key, i % key.len()))
+        i += 1
+    end
+    return out
+end
+
+#[test]
+fn test_xor_cipher() is
+    assert_true(xor_encrypt_hex("AB", "A") == "0003")
+    assert_true(xor_decrypt_hex("0003", "A") == "AB")
+    let enc: string = xor_encrypt_hex("H# rocks!", "key")
+    assert_true(xor_decrypt_hex(enc, "key") == "H# rocks!")
+    assert_true(xor_encrypt_hex("x", "") == "")
+    assert_true(xor_decrypt_hex("zz", "k") == "")
+    assert_true(xor_decrypt_hex("abc", "k") == "")
+end

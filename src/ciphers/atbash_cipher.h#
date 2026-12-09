@@ -1,0 +1,28 @@
+;; Atbash cipher — reverses the alphabet (a <-> z, b <-> y, ...). Self-inverse.
+;; Time: O(n). Space: O(n).
+using "2026"
+use "std -> test" from "test"
+
+pub fn atbash(text: string) -> string is
+    let mut out: string = ""
+    let mut i: int = 0
+    while i < text.len() is
+        let c: int = byte_at(text, i)
+        if c >= 65 && c <= 90 is
+            out = out + str_from_byte(90 - (c - 65))
+        elsif c >= 97 && c <= 122 is
+            out = out + str_from_byte(122 - (c - 97))
+        else is
+            out = out + str_from_byte(c)
+        end
+        i += 1
+    end
+    return out
+end
+
+#[test]
+fn test_atbash() is
+    assert_true(atbash("abc") == "zyx")
+    assert_true(atbash("Hello, World!") == "Svool, Dliow!")
+    assert_true(atbash(atbash("Round Trip")) == "Round Trip")
+end
